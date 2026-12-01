@@ -679,6 +679,39 @@ nf = head('Page Not Found | SkyRun Denver', 'This page could not be found.', '/4
 """ + footer()
 (SITE / '404.html').write_text(fix_cta(nf))
 
+# Post-pass: give every <img> its real width and height so the browser can reserve space,
+# then stamp each page's sitemap date from the day its HTML last changed.
+def _dims(html):
+    import re
+    try:
+        from PIL import Image
+    except ImportError:
+        return html
+    def sub(m):
+        tag = m.group(0)
+        if ' width=' in tag:
+            return tag
+        src = re.search(r'src="(/assets/[^"?]+)', tag)
+        f = SITE / src.group(1).lstrip('/') if src else None
+        if not f or not f.exists():
+            return tag
+        w, h = Image.open(f).size
+        return tag[:-1] + f' width="{w}" height="{h}">'
+    return re.sub(r'<img [^>]*>', sub, html)
+
+for _f in ('index', 'operations', 'areas', 'privacy', 'thank-you', '404'):
+    _path = SITE / f'{_f}.html'
+    _path.write_text(_dims(_path.read_text()))
+
+import hashlib, json, datetime
+_LM = SITE / 'tools' / 'lastmod.json'
+_lm = json.loads(_LM.read_text()) if _LM.exists() else {}
+for _f in ('index', 'operations', 'areas', 'privacy'):
+    _h = hashlib.sha1((SITE / f'{_f}.html').read_bytes()).hexdigest()[:12]
+    if _lm.get(_f, {}).get('hash') != _h:
+        _lm[_f] = {'hash': _h, 'date': datetime.date.today().isoformat()}
+_LM.write_text(json.dumps(_lm, indent=1) + '\n')
+
 # ---------------- Support files ----------------
 (SITE / 'netlify.toml').write_text('''[build]
   publish = "."
@@ -708,15 +741,17 @@ nf = head('Page Not Found | SkyRun Denver', 'This page could not be found.', '/4
 /thank-you.html  /thank-you  301!
 /privacy.html  /privacy  301!
 https://www.skyrundenver.com/*  https://skyrundenver.com/:splat  301!
+https://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
+http://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
 ''')
 (SITE / '8c222801ef906b1e3962ef81529f8cab.txt').write_text('8c222801ef906b1e3962ef81529f8cab')  # IndexNow key
 (SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
 (SITE / 'sitemap.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>{ORIGIN}/</loc><lastmod>2026-11-19</lastmod></url>
-  <url><loc>{ORIGIN}/operations</loc><lastmod>2026-11-19</lastmod></url>
-  <url><loc>{ORIGIN}/areas</loc><lastmod>2026-11-19</lastmod></url>
-  <url><loc>{ORIGIN}/privacy</loc><lastmod>2026-11-19</lastmod></url>
+  <url><loc>{ORIGIN}/</loc><lastmod>{_lm['index']['date']}</lastmod></url>
+  <url><loc>{ORIGIN}/operations</loc><lastmod>{_lm['operations']['date']}</lastmod></url>
+  <url><loc>{ORIGIN}/areas</loc><lastmod>{_lm['areas']['date']}</lastmod></url>
+  <url><loc>{ORIGIN}/privacy</loc><lastmod>{_lm['privacy']['date']}</lastmod></url>
 </urlset>
 ''')
 (SITE / 'README.md').write_text('''# skyrundenver.com

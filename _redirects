@@ -4,3 +4,5 @@
 /thank-you.html  /thank-you  301!
 /privacy.html  /privacy  301!
 https://www.skyrundenver.com/*  https://skyrundenver.com/:splat  301!
+https://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
+http://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
