@@ -3,7 +3,9 @@
 //
 // Dormant until Sebastien adds a HubSpot private app token to Netlify as HUBSPOT_TOKEN
 // (Project configuration > Environment variables, scope Functions). Required private app scopes:
-//   crm.objects.contacts.read, crm.objects.contacts.write, crm.objects.deals.read, crm.objects.deals.write
+//   crm.objects.contacts.read, crm.objects.contacts.write, crm.objects.deals.read, crm.objects.deals.write,
+//   crm.objects.owners.read
+// Optional: HUBSPOT_OWNER_EMAIL (defaults to sebastien@skyrun.com). The deal and the contact are assigned to that HubSpot user.
 // Optional: HUBSPOT_DEAL_STAGE (a stage id) to skip the lookup of the "New Inquiry" stage.
 
 const API = 'https://api.hubapi.com';
@@ -76,6 +78,21 @@ exports.handler = async (event) => {
     const city = labelCity(d.skyrun_property_city);
     const name = [d.firstname, d.lastname].filter(Boolean).join(' ').trim() || email;
     const base = { dealname: `${name}, ${city || 'Denver Metro'} property`, pipeline, dealstage: stage };
+
+    // Owner: best effort. If the lookup fails or the scope is missing, the deal is still created, unassigned.
+    let ownerId = null;
+    try {
+      const ownerEmail = (process.env.HUBSPOT_OWNER_EMAIL || 'sebastien@skyrun.com').toLowerCase();
+      const owners = await hs('/crm/v3/owners?limit=100&email=' + encodeURIComponent(ownerEmail));
+      const o = (owners.results || []).find((x) => (x.email || '').toLowerCase() === ownerEmail);
+      ownerId = o ? String(o.id) : null;
+    } catch (e) { console.log('owner lookup skipped: ' + e.message); }
+    if (ownerId) {
+      base.hubspot_owner_id = ownerId;
+      try {
+        await hs('/crm/v3/objects/contacts/' + contactId, { method: 'PATCH', body: JSON.stringify({ properties: { hubspot_owner_id: ownerId } }) });
+      } catch (e) { console.log('contact owner not set: ' + e.message); }
+    }
     const extra = pick(d, ['skyrun_property_city', 'skyrun_property_type', 'skyrun_rental_strategy']);
     const assocs = [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }];
     let deal;
@@ -85,7 +102,7 @@ exports.handler = async (event) => {
       if (e.status !== 400) throw e;
       deal = await hs('/crm/v3/objects/deals', { method: 'POST', body: JSON.stringify({ properties: base, associations: assocs }) });
     }
-    return ok('deal ' + deal.id + ' for contact ' + contactId);
+    return ok('deal ' + deal.id + ' for contact ' + contactId + (ownerId ? ', owner ' + ownerId : ', no owner'));
   } catch (e) {
     console.error('HubSpot deal creation failed:', e.message); // visible in Netlify function logs; the submission itself is safe in Netlify Forms
     return ok('error logged');
