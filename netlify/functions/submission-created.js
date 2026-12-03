@@ -114,6 +114,6 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 function pick(src, keys) { const o = {}; keys.forEach((k) => { if (src[k]) o[k] = String(src[k]); }); return o; }
 function labelCity(v) {
   const m = { denver: 'Denver', arvada: 'Arvada', wheat_ridge: 'Wheat Ridge', lakewood: 'Lakewood', englewood: 'Englewood',
-    centennial: 'Centennial', other_needs_territory_approval: 'Denver Metro' };
+    centennial: 'Centennial', golden: 'Golden', boulder: 'Boulder', evergreen: 'Evergreen', other_needs_territory_approval: 'Denver Metro' };
   return m[v] || '';
 }

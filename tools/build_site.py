@@ -10,7 +10,7 @@ def _v(path):
     return hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else '0'
 CSS_V = _v('assets/css/site.css')
 JS_V = _v('assets/js/site.js')
-CITIES = ['Denver', 'Arvada', 'Wheat Ridge', 'Lakewood', 'Englewood', 'Centennial']
+CITIES = ['Denver', 'Arvada', 'Wheat Ridge', 'Lakewood', 'Englewood', 'Centennial', 'Golden', 'Boulder', 'Evergreen']
 
 # City rules. Drafted 2026-11-12 from each city's own pages; pending SkyRun Denver sign off (the [Draft] tag comes off on sign off).
 # Photos. SkyRun Denver homes only: Kiela's shortlist (Drive folder 1qmCP4P8oT_n0ZMtdn68XQcQ64kC3fTxw, Nov 13) and the
@@ -57,7 +57,13 @@ RULES = {
     'Lakewood': ('Licensed since May 2023 and limited to the owner\'s primary residence, with proof of residence, $500,000 liability coverage with a short-term rental endorsement, a third party inspection, and certified notice to neighbors. $150 new, $75 renewal.', 'https://www.lakewoodco.gov/City-Hall/Departments/City-Clerks-Office/CCO-services-permits-registrations/Short-Term-Rental-License'),
     'Englewood': ('Stays under 30 nights need a license and an annual inspection, and the home must be an owner\'s primary residence, 185 days a year, unless the board grants a waiver. City sales tax of 3.8 percent and lodger\'s tax of 2 percent apply.', 'https://englewoodco.gov/government/city-departments/community-development/short-term-rentals-new/frequently-asked-questions-about-short-term-rentals'),
     'Centennial': ('Every short-term rental under 30 nights needs a city license, $150 a year plus a $50 application fee, liability insurance, two off street parking spaces, and occupancy of two per bedroom up to eight. The city pages state no primary residence requirement.', 'https://centennialco.gov/Residents/Living-Here/Short-Term-Rental'),
+    'Golden': ('Rentals of less than 30 days need a city license, $200 for two years. In residential districts the home must be owner occupied at least ten months of the year, with one licensed unit per lot, occupancy of four adults and their dependents, and $1 million in liability coverage. Tourist homes in commercial districts do not require owner occupancy.', 'https://www.cityofgolden.gov/business/land_use_development/short_term_rentals.php'),
+    'Boulder': ('A short-term rental license covers stays of 29 days or fewer and is limited to the owner\'s principal residence. The license runs four years, $190 plus a one time $25 business license, with a $20 affidavit each year. A resident owner renting the whole home has no annual night limit; an accessory unit is capped at 120 days a year.', 'https://bouldercolorado.gov/services/rental-housing-licensing-short-term'),
+    'Evergreen': ('Evergreen is in unincorporated Jefferson County, which adopted its short-term rental rules on December 16, 2025. Stays of fewer than 30 consecutive days need a county license, renewed every year and issued as either a Primary Residence or an Investment Property license, with at least $500,000 in liability coverage and a local representative named to neighbors.', 'https://www.jeffco.us/5157/Short-Term-Rentals'),
 }
+RULES_DATES = {'Golden': 'December 3, 2026', 'Boulder': 'December 3, 2026', 'Evergreen': 'December 3, 2026'}
+def reviewed(c): return RULES_DATES.get(c, RULES_REVIEWED)
+def src_label(c): return 'County source' if c == 'Evergreen' else 'City source'
 ORIGIN = 'https://skyrundenver.com'
 
 # Direct link to the SkyRun Denver Google Business Profile (share link from Matt, Nov 15, 2026).
@@ -75,7 +81,7 @@ SCHEMA_HOME = ld({
          'description': 'Short-term and furnished 30+ day rental management for homeowners in the Denver Metro area.',
          'url': ORIGIN + '/', 'telephone': '+1-720-728-1997', 'email': 'denver@skyrun.com',
          'logo': ORIGIN + '/assets/img/skyrun-denver-horizontal.png', 'image': ORIGIN + '/assets/img/og-skyrun-denver.jpg',
-         'areaServed': [{'@type': 'City', 'name': c + ', CO'} for c in ['Denver', 'Arvada', 'Wheat Ridge', 'Lakewood', 'Englewood', 'Centennial']],
+         'areaServed': [{'@type': 'City', 'name': c + ', CO'} for c in CITIES],
          'parentOrganization': {'@type': 'Organization', 'name': 'SkyRun Vacation Rentals', 'url': 'https://skyrun.com/'},
          'sameAs': [GBP]},
         {'@type': 'WebSite', '@id': ORIGIN + '/#website', 'url': ORIGIN + '/', 'name': 'SkyRun Denver', 'publisher': {'@id': ORIGIN + '/#business'}},
@@ -85,7 +91,7 @@ def crumbs(name, path):
         {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': ORIGIN + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': name, 'item': ORIGIN + path}]})
 
-MAP_SVG = '''<svg viewBox="0 0 600 560" role="img" aria-label="Schematic map of the Denver metro with the six communities SkyRun Denver serves">
+MAP_SVG = '''<svg viewBox="0 0 600 560" role="img" aria-label="Schematic map of the Denver metro with the nine communities SkyRun Denver serves">
       <g class="range">
         <path class="snow" d="M20 40 L60 10 L95 60 L130 25 L165 80 L200 40 L230 95"/>
         <path d="M0 110 L45 80 L80 130 L120 95 L150 150 L185 115 L215 165 L245 135"/>
@@ -110,6 +116,9 @@ MAP_SVG = '''<svg viewBox="0 0 600 560" role="img" aria-label="Schematic map of 
       <g class="city" data-city="Lakewood"><circle cx="300" cy="360" r="9"/><text x="316" y="365">Lakewood</text></g>
       <g class="city" data-city="Englewood"><circle cx="395" cy="430" r="9"/><text x="411" y="435">Englewood</text></g>
       <g class="city" data-city="Centennial"><circle cx="470" cy="500" r="9"/><text x="486" y="505">Centennial</text></g>
+      <g class="city" data-city="Golden"><circle cx="205" cy="335" r="9"/><text x="221" y="340">Golden</text></g>
+      <g class="city" data-city="Boulder"><circle cx="270" cy="70" r="9"/><text x="286" y="75">Boulder</text></g>
+      <g class="city" data-city="Evergreen"><circle cx="130" cy="445" r="9"/><text x="146" y="450">Evergreen</text></g>
     </svg>'''
 
 def head(title, desc, path, extra=''):
@@ -170,7 +179,7 @@ def footer():
     return f'''</main>
 <footer class="site-foot"><div class="wrap">
   <div><a class="logo" href="/"><img src="/assets/img/skyrun-denver-horizontal.png" width="922" height="267" alt="SkyRun Vacation Rentals, serving the Denver Metro Area"></a><p class="small" style="margin-top:12px">SkyRun Denver is an independently owned and operated SkyRun Vacation Rentals location.</p></div>
-  <div><p class="fh">Contact</p><p><a href="tel:+17207281997">720-728-1997</a></p><p><a href="mailto:denver@skyrun.com">denver@skyrun.com</a></p><p>Locally owned and operated. Serving the Denver Metro area, including Denver, Arvada, Wheat Ridge, Lakewood, Englewood and Centennial.</p></div>
+  <div><p class="fh">Contact</p><p><a href="tel:+17207281997">720-728-1997</a></p><p><a href="mailto:denver@skyrun.com">denver@skyrun.com</a></p><p>Locally owned and operated. Serving the Denver Metro area, including Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder and Evergreen.</p></div>
   <div><p class="fh">Homeowners</p><p><a href="/#paths">Two Ways to Rent</a></p><p><a href="/#ready">5-Star Ready</a></p><p><a href="/operations">Operations</a></p><p><a href="/areas">Areas We Serve</a></p><p><a href="https://skyrun.com/blog/category/denver/" rel="noopener">Insights</a></p><p><a href="/#evaluation">Request a Property Evaluation</a></p></div>
   <div><p class="fh">Owners</p><p><a href="https://skyrundenver.trackhs.com/owner/" rel="noopener">Owner Login</a></p><p><a href="/privacy">Privacy</a></p></div>
 </div></footer>
@@ -254,9 +263,9 @@ def ask(page_label):
 '''
 
 def areas_table():
-    rows = ''.join(f'<tr><td>{c}</td><td>{RULES[c][0]} <span class="small">Reviewed {RULES_REVIEWED}.</span></td><td><a href="#evaluation" data-city="{c}">Start in {c}</a></td></tr>' for c in CITIES)
+    rows = ''.join(f'<tr><td>{c}</td><td>{RULES[c][0]} <span class="small">Reviewed {reviewed(c)}.</span></td><td><a href="#evaluation" data-city="{c}">Start in {c}</a></td></tr>' for c in CITIES)
     return f'''<section class="areas" id="areas"><div class="wrap">
-  <h2 class="word rv">Six <em class="acc">cities.</em></h2>
+  <h2 class="word rv">Nine <em class="acc">communities.</em></h2>
   <p class="lede" style="font-size:19px;line-height:1.5;max-width:46ch">Where we work, and what each one asks of you.</p>
   <table class="tbl"><tbody>{rows}
   </tbody></table>
@@ -410,7 +419,7 @@ def letter():
 '''
 
 def metro():
-    small_map = MAP_SVG.replace(' data-city="', ' data-place="').replace('role="img" aria-label="Schematic map of the Denver metro with the six communities SkyRun Denver serves"', 'aria-hidden="true" focusable="false"')
+    small_map = MAP_SVG.replace(' data-city="', ' data-place="').replace('role="img" aria-label="Schematic map of the Denver metro with the nine communities SkyRun Denver serves"', 'aria-hidden="true" focusable="false"')
     return f'''<section class="metro" id="metro"><div class="wrap">
   <div>
     <h2 class="h2 rv">Denver Metro. <em class="acc">Every property is different.</em></h2>
@@ -423,7 +432,7 @@ def metro():
 
 # ---------------- Home ----------------
 home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
-            'SkyRun Denver manages short-term and furnished 30+ day rentals in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, and Centennial.', '/', SCHEMA_HOME) + header('home', over=True) + """
+            'SkyRun Denver manages short-term and furnished 30+ day rentals in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen.', '/', SCHEMA_HOME) + header('home', over=True) + """
 <section class="hero-photo">
   <div class="photo rv" data-label="Photo: a managed Denver home at golden hour, full bleed, licensed and credited"></div>
   <div class="wrap copy">
@@ -576,13 +585,13 @@ ops = head('Operations | What Happens to Your Home Between Guests | SkyRun Denve
 
 # ---------------- Areas ----------------
 chips = ''.join(f'<button class="chip" type="button" data-city="{c}" aria-pressed="false">{c}</button>' for c in CITIES)
-rules = ''.join(f'<li><b>{c}<small>Reviewed {RULES_REVIEWED}</small></b><p>{RULES[c][0]} <a href="{RULES[c][1]}" rel="noopener" class="src">City source</a>. <a href="#evaluation" data-city="{c}">Start in {c}</a></p></li>' for c in CITIES)
+rules = ''.join(f'<li><b>{c}<small>Reviewed {reviewed(c)}</small></b><p>{RULES[c][0]} <a href="{RULES[c][1]}" rel="noopener" class="src">{src_label(c)}</a>. <a href="#evaluation" data-city="{c}">Start in {c}</a></p></li>' for c in CITIES)
 areas = head('Areas We Serve | Denver Metro Rental Management | SkyRun Denver',
-             'Short-term and furnished rental management in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, and Centennial. Each city has its own rules.', '/areas', crumbs('Areas We Serve', '/areas')) + header('areas', dark=True) + f'''
+             'Short-term and furnished rental management in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen. Each city has its own rules.', '/areas', crumbs('Areas We Serve', '/areas')) + header('areas', dark=True) + f'''
 <section class="maphero"><div class="wrap">
   <div>
     <h1>The Denver metro is not one <em class="acc">rental market.</em></h1>
-    <p class="lede">Rules, property types, owner priorities, and demand patterns change across Denver, Arvada, Wheat Ridge, Lakewood, Englewood, and Centennial. We start with your address and the city's current requirements before making a recommendation.</p>
+    <p class="lede">Rules, property types, owner priorities, and demand patterns change across Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen. We start with your address and the city's current requirements before making a recommendation.</p>
     <p class="pickline" id="pl">Pick your community to check your property's fit</p>
     <div class="chips" role="group" aria-labelledby="pl">{chips}</div>
   </div>
