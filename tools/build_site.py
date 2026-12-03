@@ -199,7 +199,7 @@ HS_STRATEGY = [('short_stays_under_30_days', 'Short stays (under 30 days)'), ('f
                ('hybrid_or_flexible', 'Hybrid or flexible'), ('not_sure_yet', 'Not sure yet')]
 HS_START = [('as_soon_as_property_is_ready', 'As soon as the property is ready'), ('within_1_3_months', 'Within 1 to 3 months'),
             ('within_3_6_months', 'Within 3 to 6 months'), ('more_than_6_months', 'More than 6 months'), ('exploring_options', 'Exploring options')]
-HS_FOUND = [('google_search', 'Google search'), ('google_maps', 'Google Maps'), ('existing_owner_referral', 'Referral from a SkyRun owner'),
+HS_FOUND = [('google_search', 'Google search'), ('google_ai_overview', 'Google AI Overview'), ('chatgpt', 'ChatGPT or another AI assistant'), ('google_maps', 'Google Maps'), ('existing_owner_referral', 'Referral from a SkyRun owner'),
             ('realtor_referral', 'Realtor referral'), ('other_referral', 'Other referral'), ('social_media', 'Social media'),
             ('direct_mail', 'Direct mail'), ('other_or_not_sure', 'Other or not sure')]
 HS_TRACKING = '<script id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/247984825.js"></script>'
