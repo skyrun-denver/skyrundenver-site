@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://skyrundenver.com/assets/img/og-skyrun-denver.jpg?v=99c9760b">
 <link rel="preload" href="/assets/fonts/schibsted-grotesk-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20bd0192">
+<link rel="stylesheet" href="/assets/css/site.css?v=4a9fb7a8">
 <link rel="icon" href="/assets/img/favicon.png" type="image/png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://skyrundenver.com/"},{"@type":"ListItem","position":2,"name":"Areas We Serve","item":"https://skyrundenver.com/areas"}]}</script>
 <script id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/247984825.js"></script>
@@ -97,7 +97,7 @@
     <p class="nocost">No cost. No commitment.</p>
     <p class="small" style="margin-top:12px">An evaluation is not an offer to manage your property or a guarantee of licensing eligibility.</p>
   </div>
-  <form class="eval" name="property-evaluation" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-hs-do-not-collect="true" data-hs-portal="247984825" data-hs-form="eaa2f3be-9d2d-499a-ac90-660144fdbfbb" novalidate>
+  <form class="eval" name="property-evaluation" method="POST" action="/thank-you" data-netlify="true" data-netlify-recaptcha="true" netlify-honeypot="bot-field" data-hs-do-not-collect="true" data-hs-portal="247984825" data-hs-form="eaa2f3be-9d2d-499a-ac90-660144fdbfbb" novalidate>
     <input type="hidden" name="form-name" value="property-evaluation">
     <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <div class="f"><label for="first">First name</label><input id="first" name="firstname" autocomplete="given-name" required></div>
@@ -110,8 +110,9 @@
     <div class="f"><label for="start">Target start</label><select id="start" name="skyrun_start_window"><option value="">Choose</option><option value="as_soon_as_property_is_ready">As soon as the property is ready</option><option value="within_1_3_months">Within 1 to 3 months</option><option value="within_3_6_months">Within 3 to 6 months</option><option value="more_than_6_months">More than 6 months</option><option value="exploring_options">Exploring options</option></select></div>
     <div class="f"><label for="found">How did you hear about us</label><select id="found" name="skyrun_discovery_channel"><option value="">Choose</option><option value="google_search">Google search</option><option value="google_ai_overview">Google AI Overview</option><option value="chatgpt">ChatGPT or another AI assistant</option><option value="google_maps">Google Maps</option><option value="existing_owner_referral">Referral from a SkyRun owner</option><option value="realtor_referral">Realtor referral</option><option value="other_referral">Other referral</option><option value="social_media">Social media</option><option value="direct_mail">Direct mail</option><option value="other_or_not_sure">Other or not sure</option></select></div>
     <div class="f full"><label for="notes">Anything we should know (optional)</label><textarea id="notes" name="message"></textarea></div>
-    <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_term"><input type="hidden" name="utm_content"><input type="hidden" name="gclid"><input type="hidden" name="skyrun_inquiry_landing_page" value="areas">
+    <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_term"><input type="hidden" name="utm_content"><input type="hidden" name="gclid"><input type="hidden" name="hutk"><input type="hidden" name="page_uri"><input type="hidden" name="page_name"><input type="hidden" name="skyrun_inquiry_landing_page" value="areas">
     <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted by SkyRun Denver about my property.</label>
+    <div class="captcha" data-netlify-recaptcha="true"></div>
     <button class="btn" type="submit">Request a Property Evaluation</button>
     <p class="form-err small" role="alert" hidden></p>
     <p class="privacy">We use what you send here to follow up about your property and nothing else. <a href="/privacy">Privacy policy</a>.</p>
@@ -125,6 +126,6 @@
   <div><p class="fh">Owners</p><p><a href="https://skyrundenver.trackhs.com/owner/" rel="noopener">Owner Login</a></p><p><a href="/privacy">Privacy</a></p></div>
 </div></footer>
 <a class="btn mcta" href="#evaluation">Request a Property Evaluation</a>
-<script src="/assets/js/site.js?v=b85fa7e5" defer></script>
+<script src="/assets/js/site.js?v=fce11910" defer></script>
 </body>
 </html>

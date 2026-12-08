@@ -1,4 +1,4 @@
-/* SkyRun Denver site script. v0.3. No dependencies. */
+/* SkyRun Denver site script. v0.4. No dependencies. */
 (function () {
   'use strict';
 
@@ -34,19 +34,24 @@
       }
       var trap = form.querySelector('input[name="bot-field"]');
       if (trap && trap.value) { form.dataset.sent = '1'; HTMLFormElement.prototype.submit.call(form); return; }   // bots: Netlify files it as spam
+      // reCAPTCHA (Netlify-provided). Netlify injects the widget at deploy; if it is on the page, it must be checked first.
+      var cap = form.querySelector('textarea[name="g-recaptcha-response"]');
+      if (cap && !cap.value) {
+        if (err) { err.textContent = 'Please check the box that confirms you are not a robot.'; err.hidden = false; }
+        var box = form.querySelector('.captcha');
+        if (box) box.scrollIntoView({ block: 'center' });
+        return;
+      }
       var b = form.querySelector('button[type=submit]');
       if (b) { b.disabled = true; b.textContent = 'Sending'; }
       if (err) err.hidden = true;
-      var names = ['firstname', 'lastname', 'email', 'phone', 'skyrun_property_city', 'skyrun_property_type', 'skyrun_rental_strategy',
-                   'skyrun_start_window', 'skyrun_discovery_channel', 'message', 'skyrun_inquiry_landing_page'];
-      var fields = [];
-      names.forEach(function (n) {
-        var el = form.elements[n];
-        if (el && el.value) fields.push({ objectTypeId: '0-1', name: n, value: el.value });
-      });
+      // HubSpot context travels with the Netlify submission. The submission-created function sends it to HubSpot
+      // only after Netlify has passed it (reCAPTCHA, honeypot, spam filter), so spam never reaches the CRM.
       var hutk = (document.cookie.match(/(?:^|; )hubspotutk=([^;]+)/) || [])[1];
-      var ctx = { pageUri: location.href, pageName: document.title };
-      if (hutk) ctx.hutk = hutk;
+      var setHidden = function (n, v) { var f = form.querySelector('input[name="' + n + '"]'); if (f && v) f.value = v; };
+      setHidden('hutk', hutk);
+      setHidden('page_uri', location.href);
+      setHidden('page_name', document.title);
       var done = false;
       var finish = function () {
         if (done) return; done = true;
@@ -73,15 +78,7 @@
         setTimeout(go, 1000);
         release();   // with no tag on the page this submits at once
       };
-      var url = 'https://api.hsforms.com/submissions/v3/integration/submit/' + form.dataset.hsPortal + '/' + form.dataset.hsForm;
-      try {
-        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-          body: JSON.stringify({ fields: fields, context: ctx }) })
-          .then(function (r) { if (!r.ok && window.console) console.warn('HubSpot submission', r.status); })
-          .catch(function () {})
-          .then(finish);
-      } catch (e) { finish(); }
-      setTimeout(finish, 4000);
+      finish();
     });
   });
 

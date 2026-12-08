@@ -230,7 +230,7 @@ def form(page_label):
     opts = ''.join(f'<option value="{c.lower().replace(" ", "_")}">{c}</option>' for c in CITIES) + '<option value="other_needs_territory_approval">Another Denver Metro city</option>'
     def sel(pairs):
         return ''.join(f'<option value="{v}">{t}</option>' for v, t in pairs)
-    return f'''<form class="eval" name="property-evaluation" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-hs-do-not-collect="true" data-hs-portal="{HS_PORTAL}" data-hs-form="{HS_FORM}" novalidate>
+    return f'''<form class="eval" name="property-evaluation" method="POST" action="/thank-you" data-netlify="true" data-netlify-recaptcha="true" netlify-honeypot="bot-field" data-hs-do-not-collect="true" data-hs-portal="{HS_PORTAL}" data-hs-form="{HS_FORM}" novalidate>
     <input type="hidden" name="form-name" value="property-evaluation">
     <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <div class="f"><label for="first">First name</label><input id="first" name="firstname" autocomplete="given-name" required></div>
@@ -243,8 +243,9 @@ def form(page_label):
     <div class="f"><label for="start">Target start</label><select id="start" name="skyrun_start_window"><option value="">Choose</option>{sel(HS_START)}</select></div>
     <div class="f"><label for="found">How did you hear about us</label><select id="found" name="skyrun_discovery_channel"><option value="">Choose</option>{sel(HS_FOUND)}</select></div>
     <div class="f full"><label for="notes">Anything we should know (optional)</label><textarea id="notes" name="message"></textarea></div>
-    <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_term"><input type="hidden" name="utm_content"><input type="hidden" name="gclid"><input type="hidden" name="skyrun_inquiry_landing_page" value="{page_label}">
+    <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_term"><input type="hidden" name="utm_content"><input type="hidden" name="gclid"><input type="hidden" name="hutk"><input type="hidden" name="page_uri"><input type="hidden" name="page_name"><input type="hidden" name="skyrun_inquiry_landing_page" value="{page_label}">
     <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted by SkyRun Denver about my property.</label>
+    <div class="captcha" data-netlify-recaptcha="true"></div>
     <button class="btn" type="submit">Request a Property Evaluation</button>
     <p class="form-err small" role="alert" hidden></p>
     <p class="privacy">We use what you send here to follow up about your property and nothing else. <a href="/privacy">Privacy policy</a>.</p>
