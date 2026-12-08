@@ -10,6 +10,8 @@ Pages: `/` (A Month With Us), `/operations` (The Turn), `/areas` (the map and ci
 
 Lead form: Netlify Forms (`property-evaluation`) as the interim capture until the SkyRun Denver HubSpot account is live. Hidden fields carry utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, and landing_page. Honeypot field: `company`. Set the Netlify form notification to Sebastien's inbox before launch.
 
+Spam protection (2026-12-08): Netlify-provided reCAPTCHA 2 on the evaluation form, plus the `bot-field` honeypot and Netlify's spam filter. The browser posts only to Netlify. `netlify/functions/submission-created.js` then sends verified submissions to the HubSpot form (with the visitor's hubspotutk cookie, page, and IP) and opens the New Inquiry deal, so spam never reaches HubSpot. HubSpot's "Rental property city" property has no Golden, Boulder, or Evergreen options yet; those file as other_needs_territory_approval with the town in the message and deal name until `HS_CITY_OPTIONS` (or the `HUBSPOT_CITY_OPTIONS` env var) is updated.
+
 Placeholders are in square brackets. Nothing in brackets ships.
 
 Source pages are assembled by `tools/build_site.py` in the StayReady Websites workspace; edit there and regenerate, or edit the HTML directly and keep the partials in sync by hand.

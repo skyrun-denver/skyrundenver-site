@@ -157,6 +157,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--s
 input:user-invalid,select:user-invalid{border-bottom-color:#B8342C}
 .consent{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:18px 0;color:var(--body)}
 .consent input{width:20px;height:20px;min-height:0;margin-top:1px;flex:none}
+form.eval .captcha{grid-column:1/-1;min-height:78px;margin:4px 0 8px}
 form.eval .btn{grid-column:1/-1;width:100%;min-height:60px;font-size:18px;margin-top:8px}
 .privacy{grid-column:1/-1;font-size:13px;color:var(--mute);padding-top:12px}
 .hp{display:none!important}
