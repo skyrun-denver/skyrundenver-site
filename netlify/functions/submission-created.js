@@ -33,6 +33,8 @@ exports.handler = async (event) => {
 
   // HubSpot form submission (no token needed). It records the submission, creates or updates the contact,
   // and carries the visitor's tracking cookie, page, and IP so HubSpot attribution keeps working.
+  // HubSpot blocks submissions whose page is not on a registered domain ("Unregistered Site Domain"), so deploy
+  // previews land in the form's Spam tab; the function then creates the contact and deal itself.
   await submitHubSpotForm(d, payload);
 
   const token = process.env.HUBSPOT_TOKEN;
@@ -52,7 +54,7 @@ exports.handler = async (event) => {
   try {
     // 1. The HubSpot form submission usually creates the contact first. Wait briefly for it, then create it if missing.
     let contactId = null;
-    for (let i = 0; i < 5 && !contactId; i++) {
+    for (let i = 0; i < 4 && !contactId; i++) {   // Netlify stops the function at 10 seconds
       const found = await hs('/crm/v3/objects/contacts/search', {
         method: 'POST',
         body: JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: email }] }], properties: ['email'], limit: 1 }),
