@@ -1,5 +1,7 @@
 # skyrundenver.com
 
+v2.0 (2026-12-10) "Horizon": one clean stylesheet replaces the layered v0.1 to v1.4 files. Archivo variable type (wide display, normal body), cool ground, full bleed photo heroes with restrained parallax on every owner page, one hero load moment, owner review and homes carousels (scroll snap, buttons, keys, no autoplay), owner page template with a sticky section index, white form panel, night footer. No scroll fade-ins. Copy unchanged.
+
 v0.3 (2026-11-12): photo led hero, italic serif accents, city marquee, horizontal homes gallery, transparent header over the hero, mobile menu.
 
 v0.2 (2026-11-11): warmer ground, hairline rules, Homes gallery, editorial two paths, letter from Sebastien, one word section titles.
