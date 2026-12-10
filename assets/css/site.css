@@ -487,7 +487,7 @@ a.src{color:var(--slate)!important}
   .nav a.navcta{display:inline-flex!important;margin-top:28px;border:0;font-size:17px;background:var(--sun)!important;color:var(--ink)!important;justify-content:center}
   .hero-photo .copy{grid-template-columns:1fr;grid-template-areas:"h" "l" "a" "c" "k"}
   .hero-photo .lead-card{justify-self:start}
-  .ready-top,.voice-grid,.hero.month .wrap,.record .wrap,.letter .wrap,.metro .wrap,.ask .wrap,.hero:not(.month) .wrap,.maphero .wrap,.split .wrap{grid-template-columns:1fr}
+  .ready-top,.voice-grid,.hero.month .wrap,.record .wrap,.letter .wrap,.metro .wrap,.ask .wrap,.hero:not(.month) .wrap,.maphero .wrap,.split .wrap{grid-template-columns:minmax(0,1fr)}
   .ask .wrap > div:first-child{position:static}
   .g-layout{grid-template-columns:1fr}
   .toc{display:none}
@@ -512,7 +512,7 @@ a.src{color:var(--slate)!important}
   .stmt .grid{grid-template-columns:1fr 1fr}
   .stmt .cell:nth-child(3){border-left:0}
   .stmt .cell:nth-child(n+3){border-top:1px solid var(--line)}
-  .duo-cols,form.eval,.rules li{grid-template-columns:1fr}
+  .duo-cols,form.eval,.rules li{grid-template-columns:minmax(0,1fr)}
   .row,.ledger .head{grid-template-columns:64px 1fr}
   .row .who{grid-column:2;text-align:left}
   .ledger .head span:last-child{display:none}
