@@ -3,6 +3,10 @@
 /areas.html   /areas       301!
 /thank-you.html  /thank-you  301!
 /privacy.html  /privacy  301!
+/furnished-rental-management-denver.html  /furnished-rental-management-denver  301!
+/switch-rental-managers-denver.html  /switch-rental-managers-denver  301!
+/short-term-rental-management-denver.html  /short-term-rental-management-denver  301!
+/owner-faq.html  /owner-faq  301!
 https://www.skyrundenver.com/*  https://skyrundenver.com/:splat  301!
 https://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
 http://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!

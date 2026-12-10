@@ -13,12 +13,11 @@
 const API = 'https://api.hubapi.com';
 const HS_PORTAL = process.env.HUBSPOT_PORTAL_ID || '247984825';
 const HS_FORM = process.env.HUBSPOT_FORM_GUID || 'eaa2f3be-9d2d-499a-ac90-660144fdbfbb';
-// Options that exist today on the HubSpot contact property "Rental property city" (skyrun_property_city).
-// The site also offers golden, boulder, and evergreen. Until those three are added in HubSpot, they file as
-// other_needs_territory_approval, and the town is written into the message and the deal name so nothing is lost.
-// After they are added in HubSpot, add them here or set HUBSPOT_CITY_OPTIONS in Netlify (comma separated).
+// Options on the HubSpot contact property "Rental property city" (skyrun_property_city). Sebastien added golden,
+// boulder, and evergreen on 2026-12-08. Any city value not listed here files as other_needs_territory_approval, with the
+// town written into the message and the deal name so nothing is lost. Override with HUBSPOT_CITY_OPTIONS in Netlify.
 const HS_CITY_OPTIONS = (process.env.HUBSPOT_CITY_OPTIONS ||
-  'denver,arvada,wheat_ridge,lakewood,englewood,centennial,other_needs_territory_approval').split(',').map((x) => x.trim());
+  'denver,arvada,wheat_ridge,lakewood,englewood,centennial,golden,boulder,evergreen,other_needs_territory_approval').split(',').map((x) => x.trim());
 const HS_FIELDS = ['firstname', 'lastname', 'email', 'phone', 'skyrun_property_city', 'skyrun_property_type', 'skyrun_rental_strategy',
   'skyrun_start_window', 'skyrun_discovery_channel', 'message', 'skyrun_inquiry_landing_page'];
 const DEDUPE_DAYS = 14; // one deal per owner inquiry; repeat submissions inside this window do not open another deal

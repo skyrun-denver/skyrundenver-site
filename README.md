@@ -6,11 +6,11 @@ v0.2 (2026-11-11): warmer ground, hairline rules, Homes gallery, editorial two p
 
 Static site for SkyRun Denver. No build step: HTML, one stylesheet, one script, self hosted fonts. Deploys on push to main via Netlify.
 
-Pages: `/` (A Month With Us), `/operations` (The Turn), `/areas` (the map and city rules), `/thank-you` (conversion page, noindex).
+Pages: `/` (A Month With Us), `/operations` (The Turn), `/areas` (the map and city rules), `/furnished-rental-management-denver`, `/switch-rental-managers-denver`, `/short-term-rental-management-denver`, `/owner-faq` (owner guide pages, Dec 10), `/thank-you` (conversion page, noindex).
 
 Lead form: Netlify Forms (`property-evaluation`) as the interim capture until the SkyRun Denver HubSpot account is live. Hidden fields carry utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, and landing_page. Honeypot field: `company`. Set the Netlify form notification to Sebastien's inbox before launch.
 
-Spam protection (2026-12-08): Netlify-provided reCAPTCHA 2 on the evaluation form, plus the `bot-field` honeypot and Netlify's spam filter. The browser posts only to Netlify. `netlify/functions/submission-created.js` then sends verified submissions to the HubSpot form (with the visitor's hubspotutk cookie, page, and IP) and opens the New Inquiry deal, so spam never reaches HubSpot. HubSpot's "Rental property city" property has no Golden, Boulder, or Evergreen options yet; those file as other_needs_territory_approval with the town in the message and deal name until `HS_CITY_OPTIONS` (or the `HUBSPOT_CITY_OPTIONS` env var) is updated.
+Spam protection (2026-12-08): Netlify-provided reCAPTCHA 2 on the evaluation form, plus the `bot-field` honeypot and Netlify's spam filter. The browser posts only to Netlify. `netlify/functions/submission-created.js` then sends verified submissions to the HubSpot form (with the visitor's hubspotutk cookie, page, and IP) and opens the New Inquiry deal, so spam never reaches HubSpot. HubSpot's "Rental property city" property has Golden, Boulder, and Evergreen options as of 2026-12-08 (added by Sebastien), so those towns now file under their own city value.
 
 Placeholders are in square brackets. Nothing in brackets ships.
 

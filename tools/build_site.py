@@ -48,7 +48,7 @@ def photos(html):
                 f'alt="{alt}" style="object-position:{pos}" {load}></div>')
     return re.sub(r'<div class="(photo[^"]*)"(?: style="[^"]*")? data-label="([^"]*)"></div>', sub, html)
 
-RULES_REVIEWED = 'November 12, 2026'
+RULES_REVIEWED = 'December 10, 2026'  # All nine rechecked against each source Dec 10, 2026 (Boulder and Evergreen updated)
 RULES_TAG = ''  # Rules approved for launch with the site (Nov 19)
 RULES = {
     'Denver': ('A short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence. Stays of 30 nights or more fall under the residential rental property license instead.', 'https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Business-Licensing/Business-licenses/Short-term-rentals'),
@@ -58,10 +58,10 @@ RULES = {
     'Englewood': ('Stays under 30 nights need a license and an annual inspection, and the home must be an owner\'s primary residence, 185 days a year, unless the board grants a waiver. City sales tax of 3.8 percent and lodger\'s tax of 2 percent apply.', 'https://englewoodco.gov/government/city-departments/community-development/short-term-rentals-new/frequently-asked-questions-about-short-term-rentals'),
     'Centennial': ('Every short-term rental under 30 nights needs a city license, $150 a year plus a $50 application fee, liability insurance, two off street parking spaces, and occupancy of two per bedroom up to eight. The city pages state no primary residence requirement.', 'https://centennialco.gov/Residents/Living-Here/Short-Term-Rental'),
     'Golden': ('Rentals of less than 30 days need a city license, $200 for two years. In residential districts the home must be owner occupied at least ten months of the year, with one licensed unit per lot, occupancy of four adults and their dependents, and $1 million in liability coverage. Tourist homes in commercial districts do not require owner occupancy.', 'https://www.cityofgolden.gov/business/land_use_development/short_term_rentals.php'),
-    'Boulder': ('A short-term rental license covers stays of 29 days or fewer and is limited to the owner\'s principal residence. The license runs four years, $190 plus a one time $25 business license, with a $20 affidavit each year. A resident owner renting the whole home has no annual night limit; an accessory unit is capped at 120 days a year.', 'https://bouldercolorado.gov/services/rental-housing-licensing-short-term'),
-    'Evergreen': ('Evergreen is in unincorporated Jefferson County, which adopted its short-term rental rules on December 16, 2025. Stays of fewer than 30 consecutive days need a county license, renewed every year and issued as either a Primary Residence or an Investment Property license, with at least $500,000 in liability coverage and a local representative named to neighbors.', 'https://www.jeffco.us/5157/Short-Term-Rentals'),
+    'Boulder': ('A short-term rental license covers stays of 29 days or fewer and is limited to the owner\'s principal residence. The license runs four years, $190 plus a one time $25 business license, with a $20 affidavit each year. A resident owner renting the whole home has no annual night limit. Properties with an accessory unit can no longer be licensed unless the unit and its license were both legally established before January 3, 2019.', 'https://bouldercolorado.gov/services/rental-housing-licensing-short-term'),
+    'Evergreen': ('Evergreen is in unincorporated Jefferson County, which adopted its short-term rental rules on December 16, 2025. Stays of fewer than 30 consecutive days need a county license, renewed every year and issued as either a Primary Residence or an Investment Property license, with at least $500,000 in liability coverage and a local representative named to neighbors. An owner may hold only one Investment Property license, which must sit at least 750 feet from another licensed rental and counts toward a cap of 1 percent of homes in each fire protection district.', 'https://www.jeffco.us/5157/Short-Term-Rentals'),
 }
-RULES_DATES = {'Golden': 'December 3, 2026', 'Boulder': 'December 3, 2026', 'Evergreen': 'December 3, 2026'}
+RULES_DATES = {}
 def reviewed(c): return RULES_DATES.get(c, RULES_REVIEWED)
 def src_label(c): return 'County source' if c == 'Evergreen' else 'City source'
 ORIGIN = 'https://skyrundenver.com'
@@ -180,7 +180,7 @@ def footer():
 <footer class="site-foot"><div class="wrap">
   <div><a class="logo" href="/"><img src="/assets/img/skyrun-denver-horizontal.png" width="922" height="267" alt="SkyRun Vacation Rentals, serving the Denver Metro Area"></a><p class="small" style="margin-top:12px">SkyRun Denver is an independently owned and operated SkyRun Vacation Rentals location.</p></div>
   <div><p class="fh">Contact</p><p><a href="tel:+17207281997">720-728-1997</a></p><p><a href="mailto:denver@skyrun.com">denver@skyrun.com</a></p><p>Locally owned and operated. Serving the Denver Metro area, including Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder and Evergreen.</p></div>
-  <div><p class="fh">Homeowners</p><p><a href="/#paths">Two Ways to Rent</a></p><p><a href="/#ready">5-Star Ready</a></p><p><a href="/operations">Operations</a></p><p><a href="/areas">Areas We Serve</a></p><p><a href="https://skyrun.com/blog/category/denver/" rel="noopener">Insights</a></p><p><a href="/#evaluation">Request a Property Evaluation</a></p></div>
+  <div><p class="fh">Homeowners</p><p><a href="/#paths">Two Ways to Rent</a></p><p><a href="/#ready">5-Star Ready</a></p><p><a href="/operations">Operations</a></p><p><a href="/areas">Areas We Serve</a></p><p><a href="/furnished-rental-management-denver">Furnished 30+ Day Rentals</a></p><p><a href="/short-term-rental-management-denver">Short-Term Rentals in Denver</a></p><p><a href="/switch-rental-managers-denver">Switching Managers</a></p><p><a href="/owner-faq">Owner FAQ</a></p><p><a href="https://skyrun.com/blog/category/denver/" rel="noopener">Insights</a></p><p><a href="/#evaluation">Request a Property Evaluation</a></p></div>
   <div><p class="fh">Owners</p><p><a href="https://skyrundenver.trackhs.com/owner/" rel="noopener">Owner Login</a></p><p><a href="/privacy">Privacy</a></p></div>
 </div></footer>
 <a class="btn mcta" href="#evaluation">Request a Property Evaluation</a>
@@ -251,11 +251,12 @@ def form(page_label):
     <p class="privacy">We use what you send here to follow up about your property and nothing else. <a href="/privacy">Privacy policy</a>.</p>
   </form>'''
 
-def ask(page_label):
+DEFAULT_ASK = "Share a few details about your home and what you're hoping to accomplish. We'll review the initial fit and discuss sensible next steps. If the property appears to be a fit, we'll discuss a walkthrough and prepare a written property-specific recommendation once we have enough information. Revenue ranges are provided only when supported by data."
+def ask(page_label, h=None, p=None):
     return f'''<section class="ask" id="evaluation"><div class="wrap">
   <div>
-    <h2 class="h2 rv" id="ft">Tell us about your property.</h2>
-    <p class="lede">Share a few details about your home and what you're hoping to accomplish. We'll review the initial fit and discuss sensible next steps. If the property appears to be a fit, we'll discuss a walkthrough and prepare a written property-specific recommendation once we have enough information. Revenue ranges are provided only when supported by data.</p>
+    <h2 class="h2 rv" id="ft">{h or "Tell us about your property."}</h2>
+    <p class="lede">{p or DEFAULT_ASK}</p>
     <p class="nocost">No cost. No commitment.</p>
     <p class="small" style="margin-top:12px">An evaluation is not an offer to manage your property or a guarantee of licensing eligibility.</p>
   </div>
@@ -330,7 +331,7 @@ def voice():
 
 def cred():
     return f'''<section class="cred" aria-label="Local ownership and Google rating"><div class="wrap">
-  <p><span>Locally owned and operated</span><span><b class="stars" aria-hidden="true">★</b> 5.0 on Google</span><span>40 reviews</span></p>
+  <p><span>Locally owned and operated</span><span><b class="stars" aria-hidden="true">★</b> Rated 5.0 on Google</span></p>
   <a class="arrow" href="{GBP}" rel="noopener">Read our Google reviews</a>
 </div></section>
 '''
@@ -340,8 +341,8 @@ def paths():
   <h2 class="h2 rv">Not every property belongs on <em class="acc">Airbnb.</em></h2>
   <p class="lede" style="font-size:19px;line-height:1.5;max-width:52ch;margin-top:20px">Short stays and furnished 30+ day rentals serve different goals.</p>
   <div class="paths-ed">
-    <div class="path rv d1"><div class="photo" data-label="Photo: a short stay home, staged and guest ready"></div><h3>Short-term rentals</h3><p>Flexible nightly and weekly stays for eligible properties, supported by active pricing, guest management, and coordinated operations.</p></div>
-    <div class="path rv d2"><div class="photo alt" data-label="Photo: a furnished monthly home, lived in and calm"></div><h3>Furnished 30+ day rentals</h3><p>Longer stays for relocation, temporary housing, and other furnished-rental needs, with a different pricing and management approach.</p></div>
+    <div class="path rv d1"><div class="photo" data-label="Photo: a short stay home, staged and guest ready"></div><h3>Short-term rentals</h3><p>Flexible nightly and weekly stays for eligible properties, supported by active pricing, guest management, and coordinated operations.</p><p><a class="arrow" href="/short-term-rental-management-denver">Short-term rental management</a></p></div>
+    <div class="path rv d2"><div class="photo alt" data-label="Photo: a furnished monthly home, lived in and calm"></div><h3>Furnished 30+ day rentals</h3><p>Longer stays for relocation, temporary housing, and other furnished-rental needs, with a different pricing and management approach.</p><p><a class="arrow" href="/furnished-rental-management-denver">Furnished 30+ day rental management</a></p></div>
   </div>
   <p style="margin-top:clamp(28px,3vw,44px)"><a class="btn ghost" href="#evaluation">Find My Property's Fit</a></p>
 </div></section>
@@ -469,7 +470,7 @@ home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
       <div class="row"><span class="t">8</span><div><h3>Rate reviewed for a Broncos home weekend</h3><p>Comparable homes and event demand reviewed; pricing adjusted when the data warrants it.</p></div><span class="who">Pricing</span></div>
       <div class="row"><span class="t">12</span><div><h3>Property care visit between guests</h3><p>Work scheduled only under the home's agreed service plan; findings documented.</p></div><span class="who">Property care</span></div>
       <div class="row"><span class="t">16</span><div><h3>Turnover check flags an issue</h3><p>A concern documented and routed for follow-up.</p></div><span class="who">Operations</span></div>
-      <div class="row"><span class="t">24</span><div><h3>Furnished 30+ day stay approved</h3><p>A longer-stay request assessed against the calendar, local rules, economics and the owner's goals, then approved by the owner.</p></div><span class="who">Owner relations</span></div>
+      <div class="row"><span class="t">24</span><div><h3>Furnished 30+ day stay booked</h3><p>A longer-stay request screened against the calendar, local rules, economics and the owner's goals, with the owner kept informed.</p></div><span class="who">Owner relations</span></div>
       <div class="row"><span class="t now">30</span><div><h3>Lodging tax coordinated</h3><p>Applicable responsibilities handled according to the booking channel and management arrangement.</p></div><span class="who">Owner reporting</span></div>
       <p class="foot">Illustrative timeline, not a record of actual bookings or results. Local eligibility, service schedules and management responsibilities vary by property and agreement.</p>
     </div>
@@ -689,6 +690,180 @@ nf = head('Page Not Found | SkyRun Denver', 'This page could not be found.', '/4
 """ + footer()
 (SITE / '404.html').write_text(fix_cta(nf))
 
+# ---------------- Owner guide pages (Dec 10, 2026) ----------------
+# Copy approved by Sebastien on Dec 8, 2026 ("approved with these edits, then go ahead and publish"), with his edits applied:
+# setup cost wording, screening line, Janet Ashurst's quote, rating without a review count, license answer, FAQ cities,
+# and "Who will I deal with?". City rules rechecked against each source on Dec 10.
+SETUP_COSTS = ('We do not charge an onboarding fee. Before a home goes live, the owner pays the setup costs for that home, such as '
+               'the initial deep clean, the property maintenance walkthrough, linen start-up, and any repairs or items needed to meet '
+               'our brand standards. Some homes also have monthly program costs, such as preventative property care and linen service. '
+               'We list every one for your home before you commit.')
+SERVED = 'Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen'
+JANET = ('Working with Skyrun Denver has been a pleasure! As a first time short term rental owner they made the process seamless and '
+         'really explained everything every step of the way. I would definitely recommend them to anyone thinking about renting out their home.')
+
+def _faq_ld(pairs):
+    import re
+    strip = lambda s: re.sub(r'<[^>]+>', '', s)
+    return ld({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in pairs]})
+
+def _faq(pairs):
+    return '<div class="g-faq">' + ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in pairs) + '</div>'
+
+def _bul(items):
+    return '<ul class="g-list">' + ''.join(f'<li><b>{t}</b> {d}</li>' if t else f'<li>{d}</li>' for t, d in items) + '</ul>'
+
+def guide(key, path, title, desc, crumb, kicker, h1, lede, body, faq=None, ask_label=None, ask_h=None, ask_p=None):
+    extra = crumbs(crumb, path) + (_faq_ld(faq) if faq else '')
+    q = (f'<section class="g-sec"><div class="wrap g-col"><h2>Questions owners ask</h2>{_faq(faq)}</div></section>' if faq else '')
+    page = head(title, desc, path, extra) + header(key, dark=True) + f'''
+<section class="maphero g-hero"><div class="wrap">
+  <div>
+    <p class="kicker">{kicker}</p>
+    <h1>{h1}</h1>
+    <p class="lede">{lede}</p>
+    <p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p>
+  </div>
+</div></section>
+{body}
+{q}
+''' + ask(ask_label or crumb, ask_h, ask_p) + footer()
+    (SITE / f'{key}.html').write_text(bust(photos(page)))
+
+def sec(h, inner, alt=False):
+    return f'<section class="g-sec{" alt" if alt else ""}"><div class="wrap g-col"><h2>{h}</h2>{inner}</div></section>\n'
+
+# Page 1: Furnished 30+ day rental management
+guide('furnished-rental-management-denver', '/furnished-rental-management-denver',
+      'Furnished 30+ Day Rental Management in Denver | SkyRun',
+      'Locally owned management for furnished 30+ day rentals in Denver Metro. Pricing, tenant screening, property care and monthly owner statements.',
+      'Furnished 30+ Day Rentals', 'Furnished 30+ day rentals',
+      'Furnished 30+ day rental management in <em class="acc">Denver Metro.</em>',
+      f'Some homes earn more, with less wear, on stays of a month or longer. We manage furnished rentals for owners in {SERVED}, and we will tell you plainly whether a longer-stay approach suits your property.',
+      sec('Why owners choose stays of 30 nights or more', _bul([
+          ('It fits more properties.', 'Several Denver Metro cities limit stays under 30 nights to a primary residence. A furnished rental of 30 nights or more is treated differently, which opens the door for second homes and investment properties.'),
+          ('Fewer move-ins and move-outs.', 'One guest for a month or more means less turnover and less wear than back to back short stays.'),
+          ('Steadier income.', 'Longer bookings reduce gaps on the calendar and make the month easier to predict.')]))
+      + sec('What the rules say', '<p>In Denver, stays of 30 nights or more fall under the residential rental property license, not the short-term rental license. Other cities set their own requirements. We start every evaluation by reading the rules that apply to your address. <a href="/areas">See the rules for each city</a>.</p><p class="small">This is general information, not legal advice or a guarantee that a specific home qualifies.</p>', alt=True)
+      + sec('What we manage', _bul([
+          ('Pricing and listing.', 'Monthly rates set against comparable furnished homes and adjusted with demand.'),
+          ('Screening and agreements.', 'Each longer-stay request is reviewed against your calendar, the local rules, the numbers, and your goals. We screen every request and keep you informed.'),
+          ('Guest communication.', 'One point of contact for the guest from inquiry through move-out.'),
+          ('Property care.', 'Readiness before arrival, care during the stay where your service plan includes it, and a full reset after move-out.'),
+          ('Owner reporting.', 'A monthly statement showing rental activity, fees, expenses, and owner proceeds.')])
+          + '<p>We list furnished stays on Furnished Finder, Zillow, and Airbnb, and work with corporate, insurance, and nursing housing sites.</p>')
+      + sec('Who stays in a furnished rental', '<p>People relocating to Denver, traveling nurses and other professionals on assignment, corporate travelers, and households placed by an insurer during a repair.</p>', alt=True)
+      + sec('Short stays, furnished stays, or both', '<p>Some owners run both: short stays in peak months and a furnished stay through the slower season. Whether that works depends on your city\'s rules and your home. We will show you the options side by side before recommending one. <a href="/short-term-rental-management-denver">Short-term rental management in Denver</a>.</p>')
+      + sec('What it costs to start', f'<p>{SETUP_COSTS}</p><p>The management fee depends on the home and the rental approach, and we go through it with you during your evaluation.</p>', alt=True),
+      faq=[('Does my home need to be furnished already?', 'It needs to be fully furnished and equipped before the first stay. If it is not there yet, our 5-Star Ready process identifies what is missing.'),
+           ('Can I use the home between stays?', 'Yes, when the home is not booked. You reserve your dates as an owner reservation in the owner portal. Because furnished stays run a month or longer, the open windows between them are fewer than with short stays, and the home is not available to you while a guest is in residence.'),
+           ('How long is a typical stay?', 'Most furnished stays run 30 to 60 days. Some extend to 90 or 120 days.')],
+      ask_label='furnished', ask_h='Find out if a furnished rental fits your home.',
+      ask_p='Tell us about the property and what you want from it. We will review the fit and talk through sensible next steps.')
+
+# Page 2: Switching rental managers
+guide('switch-rental-managers-denver', '/switch-rental-managers-denver',
+      'Switching Vacation Rental Managers in Denver | SkyRun',
+      'Unhappy with your Airbnb or vacation rental manager? SkyRun Denver is locally owned, rated 5.0 on Google, and charges no onboarding fee.',
+      'Switching Managers', 'Switching rental managers',
+      'Thinking about changing your <em class="acc">rental manager?</em>',
+      'If you are not sure what is happening at your home, how it is performing, or who to call, it may be time for a second opinion. SkyRun Denver is locally owned, and you work directly with the owner.',
+      sec('Signs it may be time', _bul([(None, 'You hear about problems from guests or neighbors before you hear from your manager.'),
+          (None, 'Statements arrive late or are hard to follow.'), (None, 'Pricing has not been reviewed in months.'),
+          (None, 'Reviews mention the condition of the home.'), (None, 'You cannot reach a person who knows your property.')]))
+      + sec('What changes with SkyRun Denver', _bul([
+          ('One accountable manager.', 'Sebastien Guite owns and operates SkyRun Denver. You have his number.'),
+          ('A documented record of every turnover.', 'Checklists, photos, supply counts, and any issue found, kept on the home\'s record. <a href="/operations">See how operations work</a>.'),
+          ('A statement you can read.', 'Rental activity, revenue, fees, expenses, and owner proceeds each month, with reservation detail in your owner portal.'),
+          ('An honest read on the home.', 'We will tell you if short stays, furnished 30+ day stays, or neither makes sense.')])
+          + f'<figure class="g-quote"><blockquote>{JANET}</blockquote><figcaption>Janet Ashurst · Google review</figcaption></figure>'
+          + f'<p class="g-rate"><b class="stars" aria-hidden="true">★</b> Rated 5.0 on Google. <a href="{GBP}" rel="noopener">Read our Google reviews</a></p>', alt=True)
+      + sec('How the switch works', '<ol class="g-steps">'
+          '<li><b>Evaluation.</b> We review your home, your current results, and what you want to change.</li>'
+          '<li><b>Notice to your current manager.</b> You confirm the notice period and obligations in your present agreement.</li>'
+          '<li><b>Walkthrough and action plan.</b> We identify what the home needs to meet our 5-Star Ready standard and brand requirements.</li>'
+          '<li><b>Transition.</b> Your current manager stops taking new reservations and hosts the stays already on the calendar. SkyRun Denver builds a new listing for the home.</li>'
+          '<li><b>Launch.</b> The home goes live under SkyRun once it passes inspection and any required license is approved.</li></ol>'
+          '<p>Timing depends on your situation, your current manager\'s remaining bookings, the readiness of the home, and licensing approval.</p>')
+      + sec('What it costs to switch', f'<p>{SETUP_COSTS}</p>', alt=True),
+      faq=[('Will I keep my reviews?', 'No. Reviews cannot be transferred, because the home starts on a new listing managed by SkyRun Denver.'),
+           ('Will there be a gap in bookings during the change?', 'It depends on how far out your current manager has the calendar booked. Those stays are completed under your current manager before the home relaunches.'),
+           ('What if my license is in my current manager\'s name?', 'Licenses should be in the owner\'s name. If yours is in your current manager\'s name, we will help you apply in your own name before the home relaunches.')],
+      ask_label='switching', ask_h='Get a second opinion on your rental.',
+      ask_p='Share a few details and we will tell you what we would do differently, and whether a change is worth it.')
+
+# Page 3: Short-term rental management in Denver
+guide('short-term-rental-management-denver', '/short-term-rental-management-denver',
+      'Short-Term Rental Management in Denver | SkyRun Denver',
+      'Airbnb and short-term rental management for eligible Denver homes. Denver requires a primary residence for stays under 30 nights. See if your home fits.',
+      'Short-Term Rentals in Denver', 'Short-term rentals in Denver',
+      'Short-term rental management <em class="acc">in Denver.</em>',
+      'Pricing, guests, turnovers, and owner reporting for eligible homes, managed by a locally owned team.',
+      '<section class="g-sec"><div class="wrap g-col"><div class="g-note"><p><b>Read this first.</b> In the City and County of Denver, a short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence. If the property is a second home or an investment property inside Denver city limits, short stays are not an option. <a href="/furnished-rental-management-denver">A furnished 30+ day rental may be</a>.</p></div></div></section>\n'
+      + sec('Who this is for', _bul([(None, 'Owners who live in their Denver home and rent it while they travel.'),
+          (None, 'Owners with a primary residence that sits empty part of the year.'),
+          (None, 'Owners in nearby cities with different rules. Centennial, for example, states no primary residence requirement on its city pages. <a href="/areas">See the rules for each city</a>.')])
+          + '<p>Not sure which rules apply to your address? That is the first thing we check.</p>')
+      + sec('What we manage', _bul([
+          ('Pricing.', 'Rates reviewed against comparable homes and event demand, and adjusted when the data supports it.'),
+          ('Listings and reservations.', 'Airbnb, Vrbo, Booking.com, Homes &amp; Villas by Marriott Bonvoy, and direct bookings.'),
+          ('Guest screening and communication.', 'From inquiry through checkout. Most short stays run three to seven nights.'),
+          ('Turnovers and property care.', 'Each turnover is planned, completed, inspected, and documented with photos. Field work is carried out by StayReady, our independent field operations partner. SkyRun Denver remains accountable to you.'),
+          ('Owner reporting.', 'A monthly statement of rental activity, fees, expenses, and owner proceeds, with proceeds paid on the 15th for the previous month.'),
+          ('Lodging tax.', 'Coordinated where SkyRun Denver controls the receipts.')]), alt=True)
+      + sec('Licensing', '<p>Licenses and permits stay in your name. We help you understand eligibility and what the city requires. We cannot guarantee that a specific home will be licensed.</p>')
+      + sec('Getting the home ready', '<p>Our 5-Star Ready process covers safety, compliance, function, comfort, supplies, and presentation, and ends with a documented readiness decision. It is our operating standard, not a promise of five-star reviews.</p>', alt=True)
+      + sec('What it costs to start', f'<p>{SETUP_COSTS}</p>'),
+      faq=[('I own a rental property in Denver that I do not live in. Can you manage it as an Airbnb?', 'Not for stays under 30 nights. Denver limits short-term rental licenses to a primary residence. We can evaluate it as a furnished 30+ day rental.'),
+           ('How much can my home earn?', 'We provide revenue ranges only when the data supports them, after we have reviewed the property.'),
+           ('Can I use my home between stays?', 'Yes. Place an owner reservation in the owner portal and those dates come off the calendar.')],
+      ask_label='short-term', ask_h='See if your Denver home qualifies.',
+      ask_p='Tell us about the property. We will check the rules for your address first, then talk through the options.')
+
+# Page 4: Owner FAQ
+FAQ_GROUPS = [
+    ('Fees and costs', [
+        ('Do you charge an onboarding fee?', SETUP_COSTS),
+        ('What is your management fee?', 'It depends on the home and the rental approach. We go through it with you during your evaluation.'),
+        ('How and when am I paid?', 'You receive a monthly owner statement, and net proceeds are paid on the 15th of each month for the previous month.')]),
+    ('Rules and licensing', [
+        ('Can I run an Airbnb in Denver?', 'Only at your primary residence. Denver\'s short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence.'),
+        ('What if my property is not my primary residence?', 'Stays of 30 nights or more fall under Denver\'s residential rental property license instead. A furnished 30+ day rental is often the route for second homes and investment properties. <a href="/furnished-rental-management-denver">Furnished 30+ day rental management</a>.'),
+        ('Are the rules the same across the metro area?', 'No. Each city writes its own. Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen each have different licensing, residency, and tax requirements. <a href="/areas">See the rules for each city</a>.'),
+        ('Who holds the license?', 'You do. Licenses and permits stay in the owner\'s name.')]),
+    ('Working with SkyRun Denver', [
+        ('Which areas do you serve?', f'{SERVED}. If your home is in another Denver Metro city, ask us.'),
+        ('Who will I deal with?', 'Sebastien Guite, the owner of SkyRun Denver, and our operations team.'),
+        ('Who does the work at the home between guests?', 'StayReady, an independent field operations company based in Colorado, carries out assigned turnovers, inspections, and approved on-site services, and documents each one. SkyRun Denver manages the rental program and remains accountable to you.'),
+        ('Will you take any home?', 'No. A home has to meet our 5-Star Ready standard and SkyRun brand requirements. We also look at your goals, local rules, and operating costs first. Sometimes the answer is that neither short stays nor furnished stays make sense.'),
+        ('How long is the agreement?', 'The management agreement is month to month, with 30 days\' notice to end it. The full terms are in the agreement itself.')]),
+    ('Switching and getting started', [
+        ('I already have a manager. How do I switch?', 'Start with an evaluation. We review your current setup and walk you through the steps. <a href="/switch-rental-managers-denver">How switching works</a>.'),
+        ('What happens to my existing bookings and reviews when I switch?', 'Your current manager stops taking new reservations and hosts the stays already booked. Reviews do not transfer, because SkyRun Denver starts a new listing for the home.'),
+        ('Where do you list homes?', 'Airbnb, Vrbo, Booking.com, Homes &amp; Villas by Marriott Bonvoy, and direct bookings for short stays. Furnished Finder, Zillow, and corporate, insurance, and nursing housing sites for furnished 30+ day stays.'),
+        ('Can I use my home?', 'Yes. Place an owner reservation in the owner portal for the dates you want.'),
+        ('How long does it take to launch?', 'It depends on your situation, the readiness of the home, licensing approval, and, if you are switching, the bookings your current manager still has to host.'),
+        ('What does an evaluation cost?', 'Nothing, and there is no commitment. An evaluation is not an offer to manage your property or a guarantee of licensing eligibility.')]),
+]
+_all = [p for _, g in FAQ_GROUPS for p in g]
+_faq_body = ''.join(sec(h, _faq(g), alt=i % 2 == 1) for i, (h, g) in enumerate(FAQ_GROUPS))
+_faq_page = head('Owner FAQ | Rental Management Questions | SkyRun Denver',
+                 'Straight answers for Denver Metro homeowners: fees, startup costs, city rules, furnished 30+ day rentals, switching managers, and how owners are paid.',
+                 '/owner-faq', crumbs('Owner FAQ', '/owner-faq') + _faq_ld(_all)) + header('owner-faq', dark=True) + f'''
+<section class="maphero g-hero"><div class="wrap">
+  <div>
+    <p class="kicker">Owner FAQ</p>
+    <h1>Questions owners ask before <em class="acc">hiring a manager.</em></h1>
+    <p class="lede">Fees, city rules, furnished stays, switching managers, and how you are paid.</p>
+    <p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p>
+  </div>
+</div></section>
+{_faq_body}''' + ask('faq', 'Have a question that is not here?', 'Call <a href="tel:+17207281997">720-728-1997</a> or request a property evaluation below.') + footer()
+(SITE / 'owner-faq.html').write_text(bust(photos(_faq_page)))
+GUIDES = ['furnished-rental-management-denver', 'switch-rental-managers-denver', 'short-term-rental-management-denver', 'owner-faq']
+
+
 # Post-pass: give every <img> its real width and height so the browser can reserve space,
 # then stamp each page's sitemap date from the day its HTML last changed.
 def _dims(html):
@@ -709,14 +884,14 @@ def _dims(html):
         return tag[:-1] + f' width="{w}" height="{h}">'
     return re.sub(r'<img [^>]*>', sub, html)
 
-for _f in ('index', 'operations', 'areas', 'privacy', 'thank-you', '404'):
+for _f in ('index', 'operations', 'areas', 'privacy', 'thank-you', '404', *GUIDES):
     _path = SITE / f'{_f}.html'
     _path.write_text(_dims(_path.read_text()))
 
 import hashlib, json, datetime
 _LM = SITE / 'tools' / 'lastmod.json'
 _lm = json.loads(_LM.read_text()) if _LM.exists() else {}
-for _f in ('index', 'operations', 'areas', 'privacy'):
+for _f in ('index', 'operations', 'areas', 'privacy', *GUIDES):
     _h = hashlib.sha1((SITE / f'{_f}.html').read_bytes()).hexdigest()[:12]
     if _lm.get(_f, {}).get('hash') != _h:
         _lm[_f] = {'hash': _h, 'date': datetime.date.today().isoformat()}
@@ -750,6 +925,10 @@ _LM.write_text(json.dumps(_lm, indent=1) + '\n')
 /areas.html   /areas       301!
 /thank-you.html  /thank-you  301!
 /privacy.html  /privacy  301!
+/furnished-rental-management-denver.html  /furnished-rental-management-denver  301!
+/switch-rental-managers-denver.html  /switch-rental-managers-denver  301!
+/short-term-rental-management-denver.html  /short-term-rental-management-denver  301!
+/owner-faq.html  /owner-faq  301!
 https://www.skyrundenver.com/*  https://skyrundenver.com/:splat  301!
 https://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
 http://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
@@ -762,7 +941,7 @@ http://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
   <url><loc>{ORIGIN}/operations</loc><lastmod>{_lm['operations']['date']}</lastmod></url>
   <url><loc>{ORIGIN}/areas</loc><lastmod>{_lm['areas']['date']}</lastmod></url>
   <url><loc>{ORIGIN}/privacy</loc><lastmod>{_lm['privacy']['date']}</lastmod></url>
-</urlset>
+''' + ''.join(f"  <url><loc>{ORIGIN}/{g}</loc><lastmod>{_lm[g]['date']}</lastmod></url>\n" for g in GUIDES) + '''</urlset>
 ''')
 (SITE / 'README.md').write_text('''# skyrundenver.com
 
@@ -772,9 +951,11 @@ v0.2 (2026-11-11): warmer ground, hairline rules, Homes gallery, editorial two p
 
 Static site for SkyRun Denver. No build step: HTML, one stylesheet, one script, self hosted fonts. Deploys on push to main via Netlify.
 
-Pages: `/` (A Month With Us), `/operations` (The Turn), `/areas` (the map and city rules), `/thank-you` (conversion page, noindex).
+Pages: `/` (A Month With Us), `/operations` (The Turn), `/areas` (the map and city rules), `/furnished-rental-management-denver`, `/switch-rental-managers-denver`, `/short-term-rental-management-denver`, `/owner-faq` (owner guide pages, Dec 10), `/thank-you` (conversion page, noindex).
 
 Lead form: Netlify Forms (`property-evaluation`) as the interim capture until the SkyRun Denver HubSpot account is live. Hidden fields carry utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, and landing_page. Honeypot field: `company`. Set the Netlify form notification to Sebastien's inbox before launch.
+
+Spam protection (2026-12-08): Netlify-provided reCAPTCHA 2 on the evaluation form, plus the `bot-field` honeypot and Netlify's spam filter. The browser posts only to Netlify. `netlify/functions/submission-created.js` then sends verified submissions to the HubSpot form (with the visitor's hubspotutk cookie, page, and IP) and opens the New Inquiry deal, so spam never reaches HubSpot. HubSpot's "Rental property city" property has Golden, Boulder, and Evergreen options as of 2026-12-08 (added by Sebastien), so those towns now file under their own city value.
 
 Placeholders are in square brackets. Nothing in brackets ships.
 

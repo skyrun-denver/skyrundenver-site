@@ -664,3 +664,39 @@ body{font-size:18px}
 @media (max-width:1180px){.nav{gap:18px;font-size:14.5px}}
 .site-head .wrap > .btn,.site-head .btn.navcta{white-space:nowrap}
 @media (max-width:1100px){.site-head .wrap > .btn{padding-left:16px;padding-right:16px;font-size:14.5px}}
+
+/* v1.4 owner guide pages (Dec 10): furnished, switching, Denver short-term, owner FAQ */
+.g-hero .wrap{grid-template-columns:minmax(0,1fr)}
+.g-hero h1{font-size:clamp(42px,5.4vw,84px);max-width:16ch}
+.g-hero p.lede{max-width:52ch}
+.g-sec{padding:clamp(44px,5.5vw,80px) 0;border-bottom:1px solid rgba(40,48,56,.12)}
+.g-sec.alt{background:var(--cream)}
+.g-col{max-width:860px}
+.g-sec h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.03em;line-height:1.05;color:var(--ink);margin:0 0 22px}
+.g-sec p{font-size:18px;line-height:1.6;max-width:62ch;margin:0 0 14px}
+.g-sec p.small{font-size:13px}
+.g-sec a{color:var(--sky-ink)}
+.g-list{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:14px}
+.g-list li{position:relative;padding-left:26px;font-size:18px;line-height:1.55;max-width:62ch}
+.g-list li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:3px;background:var(--sun)}
+.g-list b{color:var(--ink)}
+.g-steps{padding-left:24px;margin:0 0 18px;display:grid;gap:12px}
+.g-steps li{font-size:18px;line-height:1.55;max-width:62ch;padding-left:6px}
+.g-steps b{color:var(--ink)}
+.g-note{border-left:4px solid var(--sun);background:var(--cream);padding:20px 24px}
+.g-note p{margin:0}
+.g-quote{margin:28px 0 18px;background:var(--paper);border:1px solid rgba(40,48,56,.18);padding:clamp(22px,3vw,36px);max-width:62ch}
+.g-quote blockquote{margin:0 0 14px;font-family:var(--serif);font-style:italic;font-size:clamp(20px,1.8vw,26px);line-height:1.35;color:var(--ink)}
+.g-quote figcaption{font-size:15px;font-weight:600;color:var(--sky-ink)}
+.g-rate{font-weight:600;color:var(--ink)}
+.g-rate .stars{color:var(--sun)}
+.g-faq details{border-top:1px solid rgba(40,48,56,.18);padding:4px 0}
+.g-faq details:last-child{border-bottom:1px solid rgba(40,48,56,.18)}
+.g-faq summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;color:var(--ink);padding:16px 36px 16px 0;position:relative;min-height:44px}
+.g-faq summary::-webkit-details-marker{display:none}
+.g-faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:26px;font-weight:400;color:var(--sky-ink)}
+.g-faq details[open] summary::after{content:"\2212"}
+.g-faq summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.g-faq details p{margin:0 0 18px}
+.paths .path a.arrow{margin-top:4px}
+.g-hero .kicker{color:var(--sun)}
