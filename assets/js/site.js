@@ -1,4 +1,4 @@
-/* SkyRun Denver site script. v0.4. No dependencies. */
+/* SkyRun Denver site script. v2.0 Horizon. No dependencies. */
 (function () {
   'use strict';
 
@@ -108,20 +108,21 @@
   });
   if (citySel) citySel.addEventListener('change', function () { if (citySel.value) setCity(citySel.options[citySel.selectedIndex].text, false); });
 
-  // Phone CTA hides when the form is on screen.
-  var m = document.querySelector('.mcta'), t = document.getElementById('evaluation'), hp = document.querySelector('.hero-photo');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Mobile evaluation button: away while the hero or the form is on screen.
+  var m = document.querySelector('.mcta'), t = document.getElementById('evaluation'), hp = document.querySelector('.hero-photo, .g-hero');
   if (m && 'IntersectionObserver' in window) {
     var hide = { form: false, hero: false };
-    var apply = function () { m.style.visibility = (hide.form || hide.hero) ? 'hidden' : 'visible'; };
+    var apply = function () { m.classList.toggle('away', hide.form || hide.hero); };
     if (t) new IntersectionObserver(function (e) { hide.form = e[0].isIntersecting; apply(); }, { threshold: 0.05 }).observe(t);
-    if (hp) new IntersectionObserver(function (e) { hide.hero = e[0].isIntersecting; apply(); }, { threshold: 0.15 }).observe(hp);
+    if (hp) new IntersectionObserver(function (e) { hide.hero = e[0].isIntersecting; apply(); }, { threshold: 0.35 }).observe(hp);
   }
 
-
-  // Header over the photo hero turns solid once the hero scrolls away. Mobile menu toggle.
+  // Header over a photo turns solid once the photo scrolls away. Mobile menu toggle.
   var head = document.querySelector('.site-head');
   if (head && head.classList.contains('over')) {
-    var onScroll = function () { head.classList.toggle('solid', window.scrollY > 40); };
+    var onScroll = function () { head.classList.toggle('solid', window.scrollY > 60); };
     onScroll(); addEventListener('scroll', onScroll, { passive: true });
   }
   var menu = document.querySelector('.menu'), nav = document.getElementById('nav');
@@ -129,30 +130,84 @@
     menu.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (head) head.classList.toggle('solid', open || window.scrollY > 40);
+      if (head) head.classList.toggle('solid', open || window.scrollY > 60);
       document.body.style.overflow = open ? 'hidden' : '';
     });
     nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { if (nav.classList.contains('open')) menu.click(); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { menu.click(); menu.focus(); } });
   }
 
-  // Owner review carousel: native scroll snap, buttons and dots just move it.
-  var car = document.querySelector('.carousel');
-  if (car) {
-    var track = car.querySelector('.slides'), slides = track.children, dots = car.querySelectorAll('.dots button');
-    var go = function (i) { i = (i + slides.length) % slides.length; track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-    var cur = function () { return Math.round(track.scrollLeft / track.clientWidth); };
-    car.querySelector('.prev').addEventListener('click', function () { go(cur() - 1); });
-    car.querySelector('.next').addEventListener('click', function () { go(cur() + 1); });
-    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
-    track.addEventListener('scroll', function () { var i = cur(); dots.forEach(function (d, k) { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); }, { passive: true });
+  // The one load moment: the hero photo settles and the copy rises once.
+  document.querySelectorAll('.hero-photo').forEach(function (h) {
+    var img = h.querySelector('img');
+    var go = function () { requestAnimationFrame(function () { h.classList.add('is-in'); }); };
+    if (reduce || !img || img.complete) go(); else { img.addEventListener('load', go); img.addEventListener('error', go); setTimeout(go, 1200); }
+  });
+
+  // Carousels: native scroll snap. Buttons, the count, and arrow keys move it; nothing autoplays.
+  document.querySelectorAll('[data-carousel]').forEach(function (car) {
+    var track = car.querySelector('.slides'), slides = track.children;
+    var prev = car.querySelector('.prev'), next = car.querySelector('.next'), now = car.querySelector('.count b');
+    var cur = function () {
+      var x = track.scrollLeft, best = 0, d = Infinity;
+      for (var i = 0; i < slides.length; i++) { var dd = Math.abs(slides[i].offsetLeft - track.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft || 0) - x); if (dd < d) { d = dd; best = i; } }
+      return best;
+    };
+    var go = function (i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      var pad = parseFloat(getComputedStyle(track).paddingLeft || 0);
+      track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft - pad, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    var sync = function () {
+      var i = cur(), atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (atEnd) i = slides.length - 1;
+      if (now) now.textContent = i + 1;
+      if (prev) prev.disabled = i === 0 && track.scrollLeft < 4;
+      if (next) next.disabled = atEnd;
+      for (var k = 0; k < slides.length; k++) slides[k].setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    };
+    if (prev) prev.addEventListener('click', function () { go(cur() - 1); });
+    if (next) next.addEventListener('click', function () { go(cur() + 1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur() + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); }
+    });
+    var tick = null;
+    track.addEventListener('scroll', function () { if (tick) cancelAnimationFrame(tick); tick = requestAnimationFrame(sync); }, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+  });
+
+  // Parallax on full bleed photos only. Off for reduced motion and on small screens.
+  var par = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  if (par.length && !reduce && matchMedia('(min-width: 701px)').matches) {
+    var ticking = false;
+    var paint = function () {
+      var vh = innerHeight;
+      par.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        var img = el.querySelector('img'); if (!img) return;
+        var p = (r.top + r.height / 2 - vh / 2) / (vh + r.height);   // -0.5 .. 0.5 across the viewport
+        img.style.transform = 'translate3d(0,' + (p * -14).toFixed(2) + '%,0)';
+      });
+      ticking = false;
+    };
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
+    addEventListener('resize', paint);
+    paint();
   }
 
-  // One reveal per section heading.
-  var rv = document.querySelectorAll('.rv');
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var io = new IntersectionObserver(function (entries) { entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.3 });
-    rv.forEach(function (el) { if (el.closest('.hero-photo')) { requestAnimationFrame(function(){ el.classList.add('in'); }); } else { io.observe(el); } });
-  } else {
-    rv.forEach(function (el) { el.classList.add('in'); });
+  // Owner pages: the section index follows the reader.
+  var toc = document.querySelectorAll('.toc a');
+  if (toc.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    toc.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { toc.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); }); var a = byId[en.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); } }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
   }
 })();

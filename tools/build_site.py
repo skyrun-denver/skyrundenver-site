@@ -27,7 +27,16 @@ PHOTOS = {
     'Photo: a short stay home, staged and guest ready': ('backyard-hot-tub', 'Backyard with a hot tub, fire pit, and stone seating', '55% 60%', False),
     'Photo: a furnished monthly home, lived in and calm': ('brick-reading-nook', 'Sitting area with two leather chairs against an exposed brick wall', '50% 55%', False),
     'Photo: the home, guest ready': ('living-lounge', 'Living room with an orange sofa and tall windows', '45% 50%', False),
+    'Photo: courtyard, guest ready': ('madison-courtyard', 'Courtyard with an outdoor dining table and a fire feature', '50% 60%', False),
 }
+
+def pic(name, alt, pos='50% 50%', eager=False, cls='photo has-img', parallax=True):
+    """A full bleed photo block (guide heroes and bands). 2400w is offered when the file exists."""
+    big = f', /assets/img/homes/{name}-2400.webp 2400w' if (SITE / f'assets/img/homes/{name}-2400.webp').exists() else ''
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<div class="{cls}"{" data-parallax" if parallax else ""}><img src="/assets/img/homes/{name}-1440.webp" '
+            f'srcset="/assets/img/homes/{name}-800.webp 800w, /assets/img/homes/{name}-1440.webp 1440w{big}" sizes="100vw" '
+            f'alt="{alt}" style="object-position:{pos}" {load}></div>')
 def bust(html):
     """Add a content hash to every /assets/img URL. /assets/* is served immutable, so a changed photo needs a new URL."""
     import re
@@ -36,17 +45,17 @@ def bust(html):
 def photos(html):
     import re
     def sub(m):
-        cls, label = m.group(1), m.group(2)
+        cls, par, label = m.group(1), m.group(2) or '', m.group(3)
         if label not in PHOTOS:
             return m.group(0)
         name, alt, pos, eager = PHOTOS[label]
         load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-        sizes = '100vw' if eager or 'band' in cls else '(max-width: 700px) 100vw, 50vw'
+        sizes = '100vw' if eager or 'band' in cls or par else '(max-width: 700px) 100vw, 50vw'
         big = f', /assets/img/homes/{name}-2400.webp 2400w' if (SITE / f'assets/img/homes/{name}-2400.webp').exists() else ''
-        return (f'<div class="{cls} has-img"><img src="/assets/img/homes/{name}-1440.webp" '
+        return (f'<div class="{cls} has-img"{par}><img src="/assets/img/homes/{name}-1440.webp" '
                 f'srcset="/assets/img/homes/{name}-800.webp 800w, /assets/img/homes/{name}-1440.webp 1440w{big}" sizes="{sizes}" '
                 f'alt="{alt}" style="object-position:{pos}" {load}></div>')
-    return re.sub(r'<div class="(photo[^"]*)"(?: style="[^"]*")? data-label="([^"]*)"></div>', sub, html)
+    return re.sub(r'<div class="(photo[^"]*)"( data-parallax)?(?: style="[^"]*")? data-label="([^"]*)"></div>', sub, html)
 
 RULES_REVIEWED = 'December 10, 2026'  # All nine rechecked against each source Dec 10, 2026 (Boulder and Evergreen updated)
 RULES_TAG = ''  # Rules approved for launch with the site (Nov 19)
@@ -68,6 +77,9 @@ ORIGIN = 'https://skyrundenver.com'
 
 # Direct link to the SkyRun Denver Google Business Profile (share link from Matt, Nov 15, 2026).
 GBP = 'https://maps.app.goo.gl/jnpnfg5YrXfy4CqS9'
+# Janet Ashurst's Google review, approved verbatim by Sebastien on Dec 8, 2026.
+JANET = ('Working with Skyrun Denver has been a pleasure! As a first time short term rental owner they made the process seamless and '
+         'really explained everything every step of the way. I would definitely recommend them to anyone thinking about renting out their home.')
 
 # Structured data (JSON-LD). SkyRun Denver as a local business; no Service schema for StayReady services (SEO ruling, Nov 12).
 import json as _json
@@ -141,7 +153,7 @@ def head(title, desc, path, extra=''):
 <meta property="og:image:alt" content="Rooftop deck at a SkyRun Denver home with the downtown Denver skyline">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{ORIGIN}/assets/img/og-skyrun-denver.jpg?v={_v('assets/img/og-skyrun-denver.jpg')}">
-<link rel="preload" href="/assets/fonts/schibsted-grotesk-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v={CSS_V}">
 <link rel="icon" href="/assets/img/favicon.png" type="image/png">
 {extra}
@@ -178,7 +190,7 @@ def header(current, dark=False, over=False):
 def footer():
     return f'''</main>
 <footer class="site-foot"><div class="wrap">
-  <div><a class="logo" href="/"><img src="/assets/img/skyrun-denver-horizontal.png" width="922" height="267" alt="SkyRun Vacation Rentals, serving the Denver Metro Area"></a><p class="small" style="margin-top:12px">SkyRun Denver is an independently owned and operated SkyRun Vacation Rentals location.</p></div>
+  <div><a class="logo" href="/"><img src="/assets/img/skyrun-denver-horizontal-white.png" width="922" height="267" alt="SkyRun Vacation Rentals, serving the Denver Metro Area"></a><p class="small" style="margin-top:12px">SkyRun Denver is an independently owned and operated SkyRun Vacation Rentals location.</p></div>
   <div><p class="fh">Contact</p><p><a href="tel:+17207281997">720-728-1997</a></p><p><a href="mailto:denver@skyrun.com">denver@skyrun.com</a></p><p>Locally owned and operated. Serving the Denver Metro area, including Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder and Evergreen.</p></div>
   <div><p class="fh">Homeowners</p><p><a href="/#paths">Two Ways to Rent</a></p><p><a href="/#ready">5-Star Ready</a></p><p><a href="/operations">Operations</a></p><p><a href="/areas">Areas We Serve</a></p><p><a href="/furnished-rental-management-denver">Furnished 30+ Day Rentals</a></p><p><a href="/short-term-rental-management-denver">Short-Term Rentals in Denver</a></p><p><a href="/switch-rental-managers-denver">Switching Managers</a></p><p><a href="/owner-faq">Owner FAQ</a></p><p><a href="https://skyrun.com/blog/category/denver/" rel="noopener">Insights</a></p><p><a href="/#evaluation">Request a Property Evaluation</a></p></div>
   <div><p class="fh">Owners</p><p><a href="https://skyrundenver.trackhs.com/owner/" rel="noopener">Owner Login</a></p><p><a href="/privacy">Privacy</a></p></div>
@@ -255,7 +267,7 @@ DEFAULT_ASK = "Share a few details about your home and what you're hoping to acc
 def ask(page_label, h=None, p=None):
     return f'''<section class="ask" id="evaluation"><div class="wrap">
   <div>
-    <h2 class="h2 rv" id="ft">{h or "Tell us about your property."}</h2>
+    <h2 class="h2" id="ft">{h or "Tell us about your property."}</h2>
     <p class="lede">{p or DEFAULT_ASK}</p>
     <p class="nocost">No cost. No commitment.</p>
     <p class="small" style="margin-top:12px">An evaluation is not an offer to manage your property or a guarantee of licensing eligibility.</p>
@@ -267,8 +279,8 @@ def ask(page_label, h=None, p=None):
 def areas_table():
     rows = ''.join(f'<tr><td>{c}</td><td>{RULES[c][0]} <span class="small">Reviewed {reviewed(c)}.</span></td><td><a href="#evaluation" data-city="{c}">Start in {c}</a></td></tr>' for c in CITIES)
     return f'''<section class="areas" id="areas"><div class="wrap">
-  <h2 class="word rv">Nine <em class="acc">communities.</em></h2>
-  <p class="lede" style="font-size:19px;line-height:1.5;max-width:46ch">Where we work, and what each one asks of you.</p>
+  <h2 class="word">Nine <em class="acc">communities.</em></h2>
+  <p class="lede">Where we work, and what each one asks of you.</p>
   <table class="tbl"><tbody>{rows}
   </tbody></table>
   <p class="small" style="margin-top:20px">Full detail for each city, with the map, on <a href="/areas" style="color:var(--sky-ink)">Areas We Serve</a>.</p>
@@ -277,7 +289,7 @@ def areas_table():
 
 def split_home():
     return '''<section class="duo" id="ops"><div class="wrap">
-  <h2 class="h2 rv">One management relationship. <em class="acc">Clear responsibilities.</em></h2>
+  <h2 class="h2">One management relationship. <em class="acc">Clear responsibilities.</em></h2>
   <div class="duo-cols">
     <div class="col"><h3>SkyRun Denver</h3><p>Your rental strategy, pricing, reservations, guest communication, financial reporting, and management decisions.</p></div>
     <div class="col"><h3>StayReady</h3><p>Our independent field-operations partner, supporting assigned turnovers, property readiness, and approved on-site services. <a class="quietlink" href="https://www.gostayready.com/" rel="noopener">About StayReady</a></p></div>
@@ -316,16 +328,28 @@ def split(page='home'):
 </div></section>
 '''
 
+ARROW_L = '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
+ARROW_R = '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M7 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
+def ctl(n, what, extra=''):
+    return (f'<div class="ctl"><button class="prev" type="button" aria-label="Previous {what}">{ARROW_L}</button>'
+            f'<button class="next" type="button" aria-label="Next {what}">{ARROW_R}</button>'
+            f'<p class="count" aria-live="polite"><b>1</b> of {n}</p>{extra}</div>')
+
 def voice():
     # Excerpts approved verbatim by Sebastien in v2.1 (Nov 15, 2026). Do not edit wording or add excerpts.
     quotes = [
         ("When we decided to jump into the rental property world, I was completely lost and honestly a little scared. Sebastien made the whole process seem even enjoyable.", 'Jasmine Solis'),
         ("Unbelievable communication. Always quick with a response. Beyond professional and transparent. Set proper expectations but even ended up over delivering.", 'Anthony Iacobucci'),
+        (JANET, 'Janet Ashurst'),   # approved by Sebastien Dec 8 for the switching page; a third excerpt turns the two cards into a carousel (ruling 11)
     ]
-    cards = ''.join(f'<figure class="q rv d{i + 1}"><blockquote>{t}</blockquote><figcaption>{n} · Google review</figcaption></figure>' for i, (t, n) in enumerate(quotes))
-    return f'''<section class="voice" id="reviews"><div class="wrap">
-  <h2 class="h2 rv">Hear it from <em class="acc">homeowners.</em></h2>
-  <div class="quotes">{cards}</div>
+    cards = ''.join(f'<figure class="slide" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(quotes)}"><blockquote>{t}</blockquote><figcaption><cite>{n}</cite><span>Google review</span></figcaption></figure>' for i, (t, n) in enumerate(quotes))
+    more = f'<a class="arrow more" href="{GBP}" rel="noopener">Read our Google reviews</a>'
+    return f'''<section class="voice" id="reviews"><div class="wrap voice-grid">
+  <h2 class="h2">Hear it from <em class="acc">homeowners.</em></h2>
+  <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Owner reviews">
+    <div class="slides" tabindex="0">{cards}</div>
+    {ctl(len(quotes), 'review', more)}
+  </div>
 </div></section>
 '''
 
@@ -338,13 +362,13 @@ def cred():
 
 def paths():
     return '''<section class="paths" id="paths"><div class="wrap">
-  <h2 class="h2 rv">Not every property belongs on <em class="acc">Airbnb.</em></h2>
-  <p class="lede" style="font-size:19px;line-height:1.5;max-width:52ch;margin-top:20px">Short stays and furnished 30+ day rentals serve different goals.</p>
+  <h2 class="h2">Not every property belongs on <em class="acc">Airbnb.</em></h2>
+  <p class="lede">Short stays and furnished 30+ day rentals serve different goals.</p>
   <div class="paths-ed">
-    <div class="path rv d1"><div class="photo" data-label="Photo: a short stay home, staged and guest ready"></div><h3>Short-term rentals</h3><p>Flexible nightly and weekly stays for eligible properties, supported by active pricing, guest management, and coordinated operations.</p><p><a class="arrow" href="/short-term-rental-management-denver">Short-term rental management</a></p></div>
-    <div class="path rv d2"><div class="photo alt" data-label="Photo: a furnished monthly home, lived in and calm"></div><h3>Furnished 30+ day rentals</h3><p>Longer stays for relocation, temporary housing, and other furnished-rental needs, with a different pricing and management approach.</p><p><a class="arrow" href="/furnished-rental-management-denver">Furnished 30+ day rental management</a></p></div>
+    <div class="path"><div class="photo" data-label="Photo: a short stay home, staged and guest ready"></div><h3>Short-term rentals</h3><p>Flexible nightly and weekly stays for eligible properties, supported by active pricing, guest management, and coordinated operations.</p><p><a class="arrow" href="/short-term-rental-management-denver">Short-term rental management</a></p></div>
+    <div class="path"><div class="photo alt" data-label="Photo: a furnished monthly home, lived in and calm"></div><h3>Furnished 30+ day rentals</h3><p>Longer stays for relocation, temporary housing, and other furnished-rental needs, with a different pricing and management approach.</p><p><a class="arrow" href="/furnished-rental-management-denver">Furnished 30+ day rental management</a></p></div>
   </div>
-  <p style="margin-top:clamp(28px,3vw,44px)"><a class="btn ghost" href="#evaluation">Find My Property's Fit</a></p>
+  <p><a class="btn ghost" href="#evaluation">Find My Property's Fit</a></p>
 </div></section>
 '''
 
@@ -352,16 +376,16 @@ def ready():
     # Gate names from Sebastien's approved v2.1 copy; checked Nov 19 against Owner Onboarding Packet V6 (same six gates and three outcomes).
     gates = ['Agreement and intake', 'Rental compliance', 'Operational walkthrough and action plan',
              'Corrections and 150-point inspection', 'Inventory and operating setup', 'Guest-ready design and launch']
-    items = ''.join(f'<li><span class="n">{i + 1:02d}</span><h3>{t}</h3></li>' for i, t in enumerate(gates))
+    items = ''.join(f'<li><span class="n" aria-hidden="true">{i + 1}</span><h3>{t}</h3></li>' for i, t in enumerate(gates))
     return f'''<section class="ready" id="ready"><div class="wrap">
   <div class="ready-top">
-    <div><p class="kicker">5-Star Ready</p><h2 class="h2 rv">The listing is the easy part. <em class="acc">Getting the home ready is the work.</em></h2></div>
+    <div><p class="kicker">5-Star Ready</p><h2 class="h2">The listing is the easy part. <em class="acc">Getting the home ready is the work.</em></h2></div>
     <div class="ready-copy">
       <p class="lede">A home needs more than attractive photos to be ready for guests. Our 5-Star Ready process covers safety, compliance, function, comfort, supplies, presentation and guest appeal.</p>
       <p class="lede">We identify what needs attention, coordinate appropriate work with approved partners including StayReady, and make a documented readiness decision. SkyRun has final launch approval.</p>
     </div>
   </div>
-  <ol class="gates" aria-label="The six readiness gates">{items}</ol>
+  <ol class="gates" aria-label="The six readiness gates, in order">{items}</ol>
   <div class="ready-foot">
     <p class="outcomes" aria-label="Readiness outcomes"><span class="o-ready">5-Star Ready</span><span class="o-cond">Conditional Approval</span><span class="o-hold">Hold</span></p>
     <p class="small fine">5-Star Ready is our operating standard for preparing a home. It is not a guarantee of five-star guest reviews or a promise that every home will launch.</p>
@@ -397,18 +421,21 @@ def homes():
         return ''
     labels = ['Photo: featured managed home, exterior at golden hour', 'Photo: kitchen, staged and guest ready',
               'Photo: primary bedroom', 'Photo: living room with character', 'Photo: back patio or yard']
-    items = ''.join(f'<figure class="card"><div class="photo" data-label="{l}"></div></figure>' for l in labels)
+    items = ''.join(f'<figure class="card" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(labels)}"><div class="photo" data-label="{l}"></div></figure>' for i, l in enumerate(labels))
     return f"""<section class="homes" id="homes">
-  <div class="wrap head"><h2 class="word rv">Homes.</h2><p class="lede" style="font-size:19px;line-height:1.5;max-width:46ch">A few of the homes we manage across Denver Metro.</p><p class="hint small">Scroll sideways</p></div>
-  <div class="strip" tabindex="0" aria-label="Managed homes gallery">{items}</div>
+  <div class="wrap head"><div><h2 class="word">Homes.</h2><p class="lede">A few of the homes we manage across Denver Metro.</p></div></div>
+  <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Managed homes">
+    <div class="slides" tabindex="0">{items}</div>
+    {ctl(len(labels), 'home')}
+  </div>
 </section>
 """
 
 def letter():
     portrait = (f'<div class="photo has-img portrait" style="margin-top:28px"><img src="/assets/img/people/{SEB_LETTER}-800.webp" srcset="/assets/img/people/{SEB_LETTER}-800.webp 800w, /assets/img/people/{SEB_LETTER}-1200.webp 1200w" sizes="(max-width: 700px) 70vw, 420px" alt="Sebastien Guite, Location Owner of SkyRun Denver" width="800" height="991" loading="lazy" decoding="async"></div>' if SEB_LETTER else '')
     return '''<section class="letter" id="letter"><div class="wrap">
-  <div><p class="kicker">From Sebastien</p><h2 class="h2 rv">I'd rather give you a plan that holds up than <em class="acc">a number that sounds good.</em></h2>''' + portrait + '''</div>
-  <div class="card rv d1">
+  <div><p class="kicker">From Sebastien</p><h2 class="h2">I'd rather give you a plan that holds up than <em class="acc">a number that sounds good.</em></h2>''' + portrait + '''</div>
+  <div class="card">
     <p>I'm Sebastien, owner of SkyRun Denver.</p>
     <p>I believe there's a big difference between getting a property booked and managing it well.</p>
     <p>Before taking on a home, I want to understand what you're trying to accomplish, what the numbers suggest, what the property needs, and whether we can genuinely help.</p>
@@ -424,7 +451,7 @@ def metro():
     small_map = MAP_SVG.replace(' data-city="', ' data-place="').replace('role="img" aria-label="Schematic map of the Denver metro with the nine communities SkyRun Denver serves"', 'aria-hidden="true" focusable="false"')
     return f'''<section class="metro" id="metro"><div class="wrap">
   <div>
-    <h2 class="h2 rv">Denver Metro. <em class="acc">Every property is different.</em></h2>
+    <h2 class="h2">Denver Metro. <em class="acc">Every property is different.</em></h2>
     <p class="lede">We manage short-term and furnished rentals across the Denver Metro area. Location, local requirements, property condition, and your goals all help determine the right approach.</p>
     <p><a class="arrow" href="/areas">Explore our service areas</a></p>
   </div>
@@ -436,7 +463,7 @@ def metro():
 home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
             'SkyRun Denver manages short-term and furnished 30+ day rentals in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen.', '/', SCHEMA_HOME) + header('home', over=True) + """
 <section class="hero-photo">
-  <div class="photo rv" data-label="Photo: a managed Denver home at golden hour, full bleed, licensed and credited"></div>
+  <div class="photo" data-parallax data-label="Photo: a managed Denver home at golden hour, full bleed, licensed and credited"></div>
   <div class="wrap copy">
     <p class="kicker">Denver Metro · Short-term &amp; furnished 30+ day rental management</p>
     <h1 class="disp">The right rental strategy. <em class="acc">A home that's ready for it.</em></h1>
@@ -477,13 +504,13 @@ home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
   </div>
 </div></section>
 
-<section class="band"><div class="photo rv" data-label="Photo: the same home, interior, late afternoon, licensed and credited"></div></section>
+<section class="band"><div class="photo" data-parallax data-label="Photo: the same home, interior, late afternoon, licensed and credited"></div></section>
 
 <section class="record" id="statement"><div class="wrap">
   <div>
     <p class="kicker">Owner statement</p>
-    <h2 class="h2 rv">Your month, <em class="acc">in one statement.</em></h2>
-    <p class="lede" style="margin-top:24px">A clear picture of rental activity, revenue, fees, expenses, and owner proceeds. Reservation details are available through your owner portal, and we're here to explain the numbers when questions come up.</p>
+    <h2 class="h2">Your month, <em class="acc">in one statement.</em></h2>
+    <p class="lede">A clear picture of rental activity, revenue, fees, expenses, and owner proceeds. Reservation details are available through your owner portal, and we're here to explain the numbers when questions come up.</p>
     <p class="small" style="margin-top:20px">Illustrative statement. Actual owner financial records remain private.</p>
   </div>
   <div class="stmt" aria-label="Illustrative owner statement">
@@ -524,10 +551,11 @@ ops = head('Operations | What Happens to Your Home Between Guests | SkyRun Denve
   </div></div>
 </div></section>
 
+<section class="band"><div class="photo" data-parallax data-label="Photo: courtyard, guest ready"></div></section>
 
 <section class="record" id="record"><div class="wrap">
   <div>
-    <h2 class="word rv">The <em class="acc">record.</em></h2>
+    <h2 class="word">The <em class="acc">record.</em></h2>
     <p class="lede" style="margin-top:18px"><strong style="color:var(--ink)">Documented after every stay.</strong></p>
     <p class="lede">Not a monthly summary. The actual checklist, photos, counts, and issues from each turnover, kept on the home's record.</p>
     <ul class="rp-holds">
@@ -538,7 +566,7 @@ ops = head('Operations | What Happens to Your Home Between Guests | SkyRun Denve
     </ul>
     <p class="small" style="margin-top:20px">StayReady executes and documents its assigned field work. SkyRun Denver shares what matters with you.</p>
   </div>
-  <div class="report rv" aria-label="Sample turnover report">
+  <div class="report" aria-label="Sample turnover report">
     <div class="rp-head">
       <div><p class="rp-lbl">Sample turnover report</p><p class="rp-title">Wash Park home</p></div>
       <span class="rp-status">Guest ready</span>
@@ -604,8 +632,8 @@ areas = head('Areas We Serve | Denver Metro Rental Management | SkyRun Denver',
 </div></section>
 
 <section class="areas" id="rules"><div class="wrap">
-  <h2 class="h2 rv">Every city writes its own rules. We know them.</h2>
-  <p class="lede" style="font-size:19px;line-height:1.5;margin:20px 0 0;max-width:48ch">Short-term rental licensing, primary residence requirements, and lodging tax differ from one city line to the next. The evaluation starts by reading the rules that apply to your home.</p>
+  <h2 class="h2">Every city writes its own rules. We know them.</h2>
+  <p class="lede">Short-term rental licensing, primary residence requirements, and lodging tax differ from one city line to the next. The evaluation starts by reading the rules that apply to your home.</p>
   <ul class="rules">{rules}</ul>
   <p class="small" style="margin-top:20px">Rules summaries are verified against each city's current code and carry the date they were last reviewed. They are general information, not legal advice or a guarantee that a specific home qualifies.</p>
 </div></section>
@@ -699,8 +727,6 @@ SETUP_COSTS = ('We do not charge an onboarding fee. Before a home goes live, the
                'our brand standards. Some homes also have monthly program costs, such as preventative property care and linen service. '
                'We list every one for your home before you commit.')
 SERVED = 'Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen'
-JANET = ('Working with Skyrun Denver has been a pleasure! As a first time short term rental owner they made the process seamless and '
-         'really explained everything every step of the way. I would definitely recommend them to anyone thinking about renting out their home.')
 
 def _faq_ld(pairs):
     import re
@@ -714,25 +740,45 @@ def _faq(pairs):
 def _bul(items):
     return '<ul class="g-list">' + ''.join(f'<li><b>{t}</b> {d}</li>' if t else f'<li>{d}</li>' for t, d in items) + '</ul>'
 
-def guide(key, path, title, desc, crumb, kicker, h1, lede, body, faq=None, ask_label=None, ask_h=None, ask_p=None):
+def _slug(h):
+    import re
+    return re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', h).lower()).strip('-')
+
+def _toc(body):
+    import re
+    items = ''.join(f'<li><a href="#{i}">{re.sub(r"<[^>]+>", "", h)}</a></li>' for i, h in re.findall(r'<section class="g-sec[^"]*" id="([^"]+)"><h2>(.*?)</h2>', body))
+    return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></nav>' if items else '<div></div>'
+
+def crumbline(label):
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{label}</span></nav>'
+
+def page_hero(kicker, h1, lede, hero):
+    name, alt, pos = hero
+    return f'''<section class="g-hero">{pic(name, alt, pos, eager=True)}<div class="wrap">
+  {crumbline(kicker)}
+  <h1>{h1}</h1>
+  <p class="lede">{lede}</p>
+  <p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p>
+</div></section>'''
+
+def guide(key, path, title, desc, crumb, kicker, h1, lede, body, faq=None, ask_label=None, ask_h=None, ask_p=None, hero=None, band=None):
     extra = crumbs(crumb, path) + (_faq_ld(faq) if faq else '')
-    q = (f'<section class="g-sec"><div class="wrap g-col"><h2>Questions owners ask</h2>{_faq(faq)}</div></section>' if faq else '')
-    page = head(title, desc, path, extra) + header(key, dark=True) + f'''
-<section class="maphero g-hero"><div class="wrap">
-  <div>
-    <p class="kicker">{kicker}</p>
-    <h1>{h1}</h1>
-    <p class="lede">{lede}</p>
-    <p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p>
-  </div>
-</div></section>
+    q = (f'<section class="g-faq-sec"><div class="wrap g-layout"><div><h2>Questions owners ask</h2></div><div class="g-col">{_faq(faq)}</div></div></section>' if faq else '')
+    b = (f'<section class="g-band">{pic(*band)}</section>' if band else '')
+    page = head(title, desc, path, extra) + header(key, over=True) + page_hero(kicker, h1, lede, hero) + f'''
+<div class="g-body"><div class="wrap g-layout">
+  {_toc(body)}
+  <div class="g-col">
 {body}
+  </div>
+</div></div>
+{b}
 {q}
 ''' + ask(ask_label or crumb, ask_h, ask_p) + footer()
     (SITE / f'{key}.html').write_text(bust(photos(page)))
 
 def sec(h, inner, alt=False):
-    return f'<section class="g-sec{" alt" if alt else ""}"><div class="wrap g-col"><h2>{h}</h2>{inner}</div></section>\n'
+    return f'<section class="g-sec" id="{_slug(h)}"><h2>{h}</h2>{inner}</section>\n'
 
 # Page 1: Furnished 30+ day rental management
 guide('furnished-rental-management-denver', '/furnished-rental-management-denver',
@@ -759,6 +805,8 @@ guide('furnished-rental-management-denver', '/furnished-rental-management-denver
       faq=[('Does my home need to be furnished already?', 'It needs to be fully furnished and equipped before the first stay. If it is not there yet, our 5-Star Ready process identifies what is missing.'),
            ('Can I use the home between stays?', 'Yes, when the home is not booked. You reserve your dates as an owner reservation in the owner portal. Because furnished stays run a month or longer, the open windows between them are fewer than with short stays, and the home is not available to you while a guest is in residence.'),
            ('How long is a typical stay?', 'Most furnished stays run 30 to 60 days. Some extend to 90 or 120 days.')],
+      hero=('brick-living', 'Living room with exposed brick walls and mid century chairs', '50% 50%'),
+      band=('madison-primary', 'Primary bedroom with a textured accent wall and a balcony door', '50% 50%'),
       ask_label='furnished', ask_h='Find out if a furnished rental fits your home.',
       ask_p='Tell us about the property and what you want from it. We will review the fit and talk through sensible next steps.')
 
@@ -777,7 +825,7 @@ guide('switch-rental-managers-denver', '/switch-rental-managers-denver',
           ('A documented record of every turnover.', 'Checklists, photos, supply counts, and any issue found, kept on the home\'s record. <a href="/operations">See how operations work</a>.'),
           ('A statement you can read.', 'Rental activity, revenue, fees, expenses, and owner proceeds each month, with reservation detail in your owner portal.'),
           ('An honest read on the home.', 'We will tell you if short stays, furnished 30+ day stays, or neither makes sense.')])
-          + f'<figure class="g-quote"><blockquote>{JANET}</blockquote><figcaption>Janet Ashurst · Google review</figcaption></figure>'
+          + f'<figure class="g-quote"><blockquote>{JANET}</blockquote><figcaption><cite>Janet Ashurst</cite><span>Google review</span></figcaption></figure>'
           + f'<p class="g-rate"><b class="stars" aria-hidden="true">★</b> Rated 5.0 on Google. <a href="{GBP}" rel="noopener">Read our Google reviews</a></p>', alt=True)
       + sec('How the switch works', '<ol class="g-steps">'
           '<li><b>Evaluation.</b> We review your home, your current results, and what you want to change.</li>'
@@ -790,6 +838,8 @@ guide('switch-rental-managers-denver', '/switch-rental-managers-denver',
       faq=[('Will I keep my reviews?', 'No. Reviews cannot be transferred, because the home starts on a new listing managed by SkyRun Denver.'),
            ('Will there be a gap in bookings during the change?', 'It depends on how far out your current manager has the calendar booked. Those stays are completed under your current manager before the home relaunches.'),
            ('What if my license is in my current manager\'s name?', 'Licenses should be in the owner\'s name. If yours is in your current manager\'s name, we will help you apply in your own name before the home relaunches.')],
+      hero=('townhome-exterior', 'Modern two story Denver townhome with a fenced front yard', '50% 55%'),
+      band=('madison-kitchen', 'Kitchen with a waterfall island, pendant lights, and double ovens', '50% 50%'),
       ask_label='switching', ask_h='Get a second opinion on your rental.',
       ask_p='Share a few details and we will tell you what we would do differently, and whether a change is worth it.')
 
@@ -800,7 +850,7 @@ guide('short-term-rental-management-denver', '/short-term-rental-management-denv
       'Short-Term Rentals in Denver', 'Short-term rentals in Denver',
       'Short-term rental management <em class="acc">in Denver.</em>',
       'Pricing, guests, turnovers, and owner reporting for eligible homes, managed by a locally owned team.',
-      '<section class="g-sec"><div class="wrap g-col"><div class="g-note"><p><b>Read this first.</b> In the City and County of Denver, a short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence. If the property is a second home or an investment property inside Denver city limits, short stays are not an option. <a href="/furnished-rental-management-denver">A furnished 30+ day rental may be</a>.</p></div></div></section>\n'
+      '<div class="g-note"><p><b>Read this first.</b> In the City and County of Denver, a short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence. If the property is a second home or an investment property inside Denver city limits, short stays are not an option. <a href="/furnished-rental-management-denver">A furnished 30+ day rental may be</a>.</p></div>\n'
       + sec('Who this is for', _bul([(None, 'Owners who live in their Denver home and rent it while they travel.'),
           (None, 'Owners with a primary residence that sits empty part of the year.'),
           (None, 'Owners in nearby cities with different rules. Centennial, for example, states no primary residence requirement on its city pages. <a href="/areas">See the rules for each city</a>.')])
@@ -818,6 +868,8 @@ guide('short-term-rental-management-denver', '/short-term-rental-management-denv
       faq=[('I own a rental property in Denver that I do not live in. Can you manage it as an Airbnb?', 'Not for stays under 30 nights. Denver limits short-term rental licenses to a primary residence. We can evaluate it as a furnished 30+ day rental.'),
            ('How much can my home earn?', 'We provide revenue ranges only when the data supports them, after we have reviewed the property.'),
            ('Can I use my home between stays?', 'Yes. Place an owner reservation in the owner portal and those dates come off the calendar.')],
+      hero=('patio-firepit', 'Stone patio with built in seating around a fire pit', '50% 62%'),
+      band=('madison-bedroom', 'Primary bedroom with blue pillows and a textured accent wall', '50% 50%'),
       ask_label='short-term', ask_h='See if your Denver home qualifies.',
       ask_p='Tell us about the property. We will check the rules for your address first, then talk through the options.')
 
@@ -847,19 +899,20 @@ FAQ_GROUPS = [
         ('What does an evaluation cost?', 'Nothing, and there is no commitment. An evaluation is not an offer to manage your property or a guarantee of licensing eligibility.')]),
 ]
 _all = [p for _, g in FAQ_GROUPS for p in g]
-_faq_body = ''.join(sec(h, _faq(g), alt=i % 2 == 1) for i, (h, g) in enumerate(FAQ_GROUPS))
+_faq_body = ''.join(sec(h, _faq(g)) for h, g in FAQ_GROUPS)
 _faq_page = head('Owner FAQ | Rental Management Questions | SkyRun Denver',
                  'Straight answers for Denver Metro homeowners: fees, startup costs, city rules, furnished 30+ day rentals, switching managers, and how owners are paid.',
-                 '/owner-faq', crumbs('Owner FAQ', '/owner-faq') + _faq_ld(_all)) + header('owner-faq', dark=True) + f'''
-<section class="maphero g-hero"><div class="wrap">
-  <div>
-    <p class="kicker">Owner FAQ</p>
-    <h1>Questions owners ask before <em class="acc">hiring a manager.</em></h1>
-    <p class="lede">Fees, city rules, furnished stays, switching managers, and how you are paid.</p>
-    <p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p>
+                 '/owner-faq', crumbs('Owner FAQ', '/owner-faq') + _faq_ld(_all)) + header('owner-faq', over=True) + page_hero(
+    'Owner FAQ', 'Questions owners ask before <em class="acc">hiring a manager.</em>',
+    'Fees, city rules, furnished stays, switching managers, and how you are paid.',
+    ('madison-dining', 'Dining room with a dark wood table, cream chairs, and a crystal pendant light', '50% 55%')) + f'''
+<div class="g-body"><div class="wrap g-layout">
+  {_toc(_faq_body)}
+  <div class="g-col">
+{_faq_body}
   </div>
-</div></section>
-{_faq_body}''' + ask('faq', 'Have a question that is not here?', 'Call <a href="tel:+17207281997">720-728-1997</a> or request a property evaluation below.') + footer()
+</div></div>
+''' + ask('faq', 'Have a question that is not here?', 'Call <a href="tel:+17207281997">720-728-1997</a> or request a property evaluation below.') + footer()
 (SITE / 'owner-faq.html').write_text(bust(photos(_faq_page)))
 GUIDES = ['furnished-rental-management-denver', 'switch-rental-managers-denver', 'short-term-rental-management-denver', 'owner-faq']
 
@@ -944,6 +997,8 @@ http://skyrundenver.netlify.app/*  https://skyrundenver.com/:splat  301!
 ''' + ''.join(f"  <url><loc>{ORIGIN}/{g}</loc><lastmod>{_lm[g]['date']}</lastmod></url>\n" for g in GUIDES) + '''</urlset>
 ''')
 (SITE / 'README.md').write_text('''# skyrundenver.com
+
+v2.0 (2026-12-10) "Horizon": one clean stylesheet replaces the layered v0.1 to v1.4 files. Archivo variable type (wide display, normal body), cool ground, full bleed photo heroes with restrained parallax on every owner page, one hero load moment, owner review and homes carousels (scroll snap, buttons, keys, no autoplay), owner page template with a sticky section index, white form panel, night footer. No scroll fade-ins. Copy unchanged.
 
 v0.3 (2026-11-12): photo led hero, italic serif accents, city marquee, horizontal homes gallery, transparent header over the hero, mobile menu.
 
