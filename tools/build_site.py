@@ -30,12 +30,12 @@ PHOTOS = {
     'Photo: courtyard, guest ready': ('madison-courtyard', 'Courtyard with an outdoor dining table and a fire feature', '50% 60%', False),
 }
 
-def pic(name, alt, pos='50% 50%', eager=False, cls='photo has-img', parallax=True):
+def pic(name, alt, pos='50% 50%', eager=False, cls='photo has-img', parallax=True, sizes='100vw'):
     """A full bleed photo block (guide heroes and bands). 2400w is offered when the file exists."""
     big = f', /assets/img/homes/{name}-2400.webp 2400w' if (SITE / f'assets/img/homes/{name}-2400.webp').exists() else ''
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return (f'<div class="{cls}"{" data-parallax" if parallax else ""}><img src="/assets/img/homes/{name}-1440.webp" '
-            f'srcset="/assets/img/homes/{name}-800.webp 800w, /assets/img/homes/{name}-1440.webp 1440w{big}" sizes="100vw" '
+            f'srcset="/assets/img/homes/{name}-800.webp 800w, /assets/img/homes/{name}-1440.webp 1440w{big}" sizes="{sizes}" '
             f'alt="{alt}" style="object-position:{pos}" {load}></div>')
 def bust(html):
     """Add a content hash to every /assets/img URL. /assets/* is served immutable, so a changed photo needs a new URL."""
@@ -372,6 +372,10 @@ def paths():
 </div></section>
 '''
 
+READY_STRIP = [('cd-slane-bath', 'Primary bath with a freestanding tub and plantation shutters'),
+               ('cd-w39-bedroom', 'Bright bedroom with a cane headboard and a garden window'),
+               ('cd-slane-kitchen', 'White kitchen with a dark wood island and glass front cabinets'),
+               ('cd-w39-backyard', 'Backyard with gravel landscaping, a lawn, and Adirondack chairs')]
 def ready():
     # Gate names from Sebastien's approved v2.1 copy; checked Nov 19 against Owner Onboarding Packet V6 (same six gates and three outcomes).
     gates = ['Agreement and intake', 'Rental compliance', 'Operational walkthrough and action plan',
@@ -390,6 +394,7 @@ def ready():
     <p class="outcomes" aria-label="Readiness outcomes"><span class="o-ready">5-Star Ready</span><span class="o-cond">Conditional Approval</span><span class="o-hold">Hold</span></p>
     <p class="small fine">5-Star Ready is our operating standard for preparing a home. It is not a guarantee of five-star guest reviews or a promise that every home will launch.</p>
   </div>
+  <div class="ready-strip">''' + ''.join(pic(n, a, parallax=False, sizes='(max-width: 700px) 50vw, 25vw') for n, a in READY_STRIP) + '''</div>
 </div></section>
 '''
 
@@ -712,6 +717,8 @@ areas = head('Areas We Serve | Denver Metro Rental Management | SkyRun Denver',
   </div>
 </div></section>
 
+<section class="g-band">''' + pic('cd-speer-aerial', 'Speer Boulevard and Cherry Creek with the downtown Denver skyline', '65% 60%') + f'''</section>
+
 <section class="areas" id="rules"><div class="wrap">
   <h2 class="h2">Every city writes its own rules. We know them.</h2>
   <p class="lede">Short-term rental licensing, primary residence requirements, and lodging tax differ from one city line to the next. The evaluation starts by reading the rules that apply to your home.</p>
@@ -931,7 +938,8 @@ guide('furnished-rental-management-denver', '/furnished-rental-management-denver
           ('Steadier income.', 'Longer bookings reduce gaps on the calendar and make the month easier to predict.')], ['home', 'swap', 'trend'])
       + tiles([('What the rules say', '<p>In Denver, stays of 30 nights or more fall under the residential rental property license, not the short-term rental license. Other cities set their own requirements. We start every evaluation by reading the rules that apply to your address. <a href="/areas">See the rules for each city</a>.</p><p class="small">This is general information, not legal advice or a guarantee that a specific home qualifies.</p>'),
                 ('Who stays in a furnished rental', '<p>People relocating to Denver, traveling nurses and other professionals on assignment, corporate travelers, and households placed by an insurer during a repair.</p>'),
-                ('Short stays, furnished stays, or both', '<p>Some owners run both: short stays in peak months and a furnished stay through the slower season. Whether that works depends on your city\'s rules and your home. We will show you the options side by side before recommending one. <a href="/short-term-rental-management-denver">Short-term rental management in Denver</a>.</p>')])
+                ('Short stays, furnished stays, or both', '<p>Some owners run both: short stays in peak months and a furnished stay through the slower season. Whether that works depends on your city\'s rules and your home. We will show you the options side by side before recommending one. <a href="/short-term-rental-management-denver">Short-term rental management in Denver</a>.</p>')],
+              photo=('cd-w39-kitchen', 'Galley kitchen with blue lower cabinets and a vintage runner', '50% 50%'))
       + features('What we manage', [
           ('Pricing and listing.', 'Monthly rates set against comparable furnished homes and adjusted with demand.'),
           ('Screening and agreements.', 'Each longer-stay request is reviewed against your calendar, the local rules, the numbers, and your goals. We screen every request and keep you informed.'),
@@ -945,7 +953,7 @@ guide('furnished-rental-management-denver', '/furnished-rental-management-denver
            ('Can I use the home between stays?', 'Yes, when the home is not booked. You reserve your dates as an owner reservation in the owner portal. Because furnished stays run a month or longer, the open windows between them are fewer than with short stays, and the home is not available to you while a guest is in residence.'),
            ('How long is a typical stay?', 'Most furnished stays run 30 to 60 days. Some extend to 90 or 120 days.')],
       hero=('brick-living', 'Living room with exposed brick walls and mid century chairs', '50% 50%'),
-      band=('madison-primary', 'Primary bedroom with a textured accent wall and a balcony door', '50% 50%'),
+      band=('cd-slane-dining', 'Dining room with stone walls and an arched window', '50% 50%'),
       ask_label='furnished', ask_h='Find out if a furnished rental fits your home.',
       ask_p='Tell us about the property and what you want from it. We will review the fit and talk through sensible next steps.')
 
@@ -959,14 +967,14 @@ guide('switch-rental-managers-denver', '/switch-rental-managers-denver',
       checks('Signs it may be time', ['You hear about problems from guests or neighbors before you hear from your manager.',
           'Statements arrive late or are hard to follow.', 'Pricing has not been reviewed in months.',
           'Reviews mention the condition of the home.', 'You cannot reach a person who knows your property.'],
-          ('living-lounge', 'Living room with an orange sofa and tall windows', '45% 50%'))
+          ('cd-w39-living', 'Open kitchen and living room with a garden view', '50% 50%'))
       + features('What changes with SkyRun Denver', [
           ('One accountable manager.', 'Sebastien Guite owns and operates SkyRun Denver. You have his number.'),
           ('A documented record of every turnover.', 'Checklists, photos, supply counts, and any issue found, kept on the home\'s record. <a href="/operations">See how operations work</a>.'),
           ('A statement you can read.', 'Rental activity, revenue, fees, expenses, and owner proceeds each month, with reservation detail in your owner portal.'),
           ('An honest read on the home.', 'We will tell you if short stays, furnished 30+ day stays, or neither makes sense.')],
           ['person', 'camera', 'doc', 'eye'], tone='air', cols=4)
-      + quote_band(JANET, 'Janet Ashurst', ('madison-kitchen', 'Kitchen with a waterfall island, pendant lights, and double ovens', '50% 50%'),
+      + quote_band(JANET, 'Janet Ashurst', ('cd-cali-kitchen', 'Kitchen with white cabinets and an exposed brick wall', '50% 50%'),
           f'<p class="g-rate"><b class="stars" aria-hidden="true">★</b> Rated 5.0 on Google. <a href="{GBP}" rel="noopener">Read our Google reviews</a></p>')
       + steps('How the switch works', [
           ('Evaluation.', 'We review your home, your current results, and what you want to change.'),
@@ -994,7 +1002,7 @@ guide('short-term-rental-management-denver', '/short-term-rental-management-denv
       + checks('Who this is for', ['Owners who live in their Denver home and rent it while they travel.',
           'Owners with a primary residence that sits empty part of the year.',
           'Owners in nearby cities with different rules. Centennial, for example, states no primary residence requirement on its city pages. <a href="/areas">See the rules for each city</a>.'],
-          ('madison-courtyard', 'Courtyard with an outdoor dining table and a fire feature', '50% 60%'),
+          ('cd-ames-living', 'Living room with a cognac leather sofa and blue abstract art', '50% 50%'),
           tail='<p class="check-tail">Not sure which rules apply to your address? That is the first thing we check.</p>')
       + features('What we manage', [
           ('Pricing.', 'Rates reviewed against comparable homes and event demand, and adjusted when the data supports it.'),
@@ -1006,13 +1014,13 @@ guide('short-term-rental-management-denver', '/short-term-rental-management-denv
           ['tag', 'calendar', 'chat', 'home', 'doc', 'receipt'], tone='air')
       + tiles([('Licensing', '<p>Licenses and permits stay in your name. We help you understand eligibility and what the city requires. We cannot guarantee that a specific home will be licensed.</p>'),
                ('Getting the home ready', '<p>Our 5-Star Ready process covers safety, compliance, function, comfort, supplies, and presentation, and ends with a documented readiness decision. It is our operating standard, not a promise of five-star reviews.</p>')],
-              tone='white', photo=('backyard-hot-tub', 'Backyard with a hot tub, fire pit, and stone seating', '55% 60%'))
+              tone='white', photo=('cd-kstultz-kitchen', 'Kitchen with a long blue island and leather counter stools', '50% 50%'))
       + costs('What it costs to start', SETUP_COSTS),
       faq=[('I own a rental property in Denver that I do not live in. Can you manage it as an Airbnb?', 'Not for stays under 30 nights. Denver limits short-term rental licenses to a primary residence. We can evaluate it as a furnished 30+ day rental.'),
            ('How much can my home earn?', 'We provide revenue ranges only when the data supports them, after we have reviewed the property.'),
            ('Can I use my home between stays?', 'Yes. Place an owner reservation in the owner portal and those dates come off the calendar.')],
       hero=('patio-firepit', 'Stone patio with built in seating around a fire pit', '50% 62%'),
-      band=('madison-bedroom', 'Primary bedroom with blue pillows and a textured accent wall', '50% 50%'),
+      band=('cd-slane-great-room', 'Vaulted great room with arched French doors', '50% 55%'),
       ask_label='short-term', ask_h='See if your Denver home qualifies.',
       ask_p='Tell us about the property. We will check the rules for your address first, then talk through the options.')
 

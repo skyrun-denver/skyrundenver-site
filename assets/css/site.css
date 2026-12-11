@@ -643,3 +643,8 @@ a.src{color:var(--slate)!important}
 .duo .col:first-child p{color:rgba(255,255,255,.8)}
 .duo .col h3{font-size:clamp(22px,2vw,28px);margin-bottom:14px}
 .duo-close{display:inline-block;background:var(--sun);color:var(--ink);border-radius:12px;padding:14px 22px;font-size:clamp(18px,1.6vw,22px)}
+/* v2.2 photography: 5-Star Ready detail strip, four-tile grid */
+.ready-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:clamp(36px,4vw,56px)}
+.ready-strip .photo{aspect-ratio:4/5;border-radius:12px}
+.tile-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){.ready-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.tile-grid.n4{grid-template-columns:minmax(0,1fr)}}
