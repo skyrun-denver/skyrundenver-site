@@ -198,16 +198,37 @@
     paint();
   }
 
-  // Owner pages: the section index follows the reader.
+  // Homepage month: a home runs one rental model, so the calendar, ledger, and statement switch together.
+  var tabs = document.querySelectorAll('.switch [data-model]');
+  if (tabs.length) {
+    var setModel = function (k, focus) {
+      tabs.forEach(function (b) { var on = b.getAttribute('data-model') === k; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+      document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== k; });
+      if (focus) { var f = focus.parentNode.querySelector('[data-model="' + k + '"]'); if (f) f.focus(); }
+    };
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () { setModel(b.getAttribute('data-model')); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        var sib = Array.prototype.slice.call(b.parentNode.querySelectorAll('[data-model]')), i = sib.indexOf(b);
+        var n = sib[(i + (e.key === 'ArrowRight' ? 1 : -1) + sib.length) % sib.length];
+        setModel(n.getAttribute('data-model'), b);
+      });
+    });
+    setModel('str');
+  }
+
+  // Owner pages: the section bar follows the reader.
   var toc = document.querySelectorAll('.toc a');
   if (toc.length && 'IntersectionObserver' in window) {
     var byId = {};
     toc.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { toc.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); }); var a = byId[en.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); } }
+        if (en.isIntersecting) { toc.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); }); var a = byId[en.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); var bar = a.parentNode; if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - 80, behavior: reduce ? 'auto' : 'smooth' }); } }
       });
-    }, { rootMargin: '-30% 0px -60% 0px' });
+    }, { rootMargin: '-25% 0px -65% 0px' });
     Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
   }
 })();
