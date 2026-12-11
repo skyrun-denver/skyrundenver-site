@@ -459,6 +459,136 @@ def metro():
 </div></section>
 '''
 
+# ---------------- A month with us: one home, one rental model (Matt, Dec 10) ----------------
+# A home runs either short stays (1 to 29 nights) or furnished stays (30+ nights), never both in the same month.
+# The homepage shows two illustrative homes behind a switch, and the statement follows the switch.
+# Day codes: b booked night, t turnover or reset, s property care, i issue flagged at the turnover, m furnished night, v vacant.
+MONTHS = {
+    'str': {
+        'tab': 'Short-term rental', 'sub': '1 to 29 nights',
+        'kicker': 'Illustrative property: One owner. Their primary residence in Wash Park. One month.',
+        'home': 'Wash Park home',
+        'days': {1: 'b', 2: 'b', 3: 't', 4: 'b', 5: 'b', 6: 'b', 7: 't', 8: 'v', 9: 'v', 10: 'b', 11: 'b', 12: 'b', 13: 't',
+                 14: 'b', 15: 'b', 16: 't', 17: 's', 18: 'v', 19: 'b', 20: 'b', 21: 'b', 22: 'ti', 23: 'b', 24: 'b', 25: 't',
+                 26: 'v', 27: 'v', 28: 'b', 29: 'b', 30: 't'},
+        'next': [],
+        'labels': {3: 'turn', 7: 'turn', 13: 'turn', 16: 'turn', 17: 'care', 22: 'turn', 25: 'turn', 30: 'turn'},
+        'ledger': [
+            (1, 'Owner statement for October', 'Rental activity, fees, expenses and owner proceeds summarized under the management agreement.', 'Owner reporting'),
+            (3, 'First turn of the month', 'Cleaning, linens, supplies and readiness work coordinated; any concerns documented and routed.', 'Operations'),
+            (8, 'Rate reviewed for a Broncos home weekend', 'Comparable homes and event demand reviewed; pricing adjusted when the data warrants it.', 'Pricing'),
+            (17, 'Property care visit between guests', "Work scheduled only under the home's agreed service plan; findings documented.", 'Property care'),
+            (22, 'Turnover check flags an issue', 'A concern documented and routed for follow-up.', 'Operations'),
+            (30, 'Lodging tax coordinated', 'Applicable responsibilities handled according to the booking channel and management arrangement.', 'Owner reporting'),
+        ],
+        'stats': None,   # counted from the calendar below
+        'key': [('b', 'Short stay booked'), ('t', 'Turnover'), ('s', 'Property care visit'), ('i', 'Issue flagged and routed')],
+    },
+    'mtr': {
+        'tab': 'Furnished 30+ day rental', 'sub': '30 nights or more',
+        'kicker': 'Illustrative property: A furnished home rented by the month. One month.',
+        'home': 'Furnished home',
+        'days': {**{d: 'm' for d in range(1, 17)}, 6: 'ms', 17: 't', 18: 'v', 19: 's', **{d: 'm' for d in range(20, 31)}},
+        'next': ['m'] * 5,
+        'labels': {6: 'care', 17: 'reset', 19: 'ready', 20: 'move-in'},
+        'ledger': [
+            (1, 'Owner statement for October', 'Rental activity, fees, expenses and owner proceeds summarized under the management agreement.', 'Owner reporting'),
+            (6, 'Property care during the stay', "Work scheduled only under the home's agreed service plan; findings documented.", 'Property care'),
+            (17, 'Move-out and full reset', 'The first stay ends. The home is cleaned, reset, supplied, and checked for issues.', 'Operations'),
+            (19, 'Readiness before arrival', 'The home is confirmed ready for the next furnished stay.', 'Operations'),
+            (20, 'Furnished 30+ day stay begins', "A longer-stay request screened against the calendar, local rules, economics and the owner's goals, with the owner kept informed.", 'Owner relations'),
+        ],
+        'stats': None,
+        'key': [('m', 'Furnished stay'), ('t', 'Move-out and reset'), ('s', 'Property care or readiness')],
+    },
+}
+def _night_booked(m, d):
+    c = m['days'].get(d, 'v')
+    if 'b' in c or 'm' in c: return True
+    if 't' in c:   # a turnover night is booked only when the next guest arrives that day
+        n = m['days'].get(d + 1, 'm' if m['next'] else 'v')
+        return 'b' in n or 'm' in n or 't' in n
+    return False
+
+def _stats(key):
+    m = MONTHS[key]; days = m['days']
+    nights = sum(_night_booked(m, d) for d in range(1, 31))
+    turns = sum('t' in c for c in days.values()); care = sum('s' in c for c in days.values()); issues = sum('i' in c for c in days.values())
+    if key == 'str':
+        return [(nights, 'short stay nights'), (turns, 'turnovers'), (care, 'property care visit' if care == 1 else 'property care visits'), (issues, 'issue flagged and routed')]
+    return [(nights, 'furnished nights'), (turns, 'move-out and reset'), (care, 'property care and readiness visits'), (1, 'new 30+ day stay begins')]
+
+WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']   # November 1, 2026 is a Sunday
+
+def _cal(key):
+    m = MONTHS[key]; nums = {d for d, *_ in m['ledger']}
+    cells = ''.join(f'<span class="wd" aria-hidden="true">{w}</span>' for w in WEEK)
+    for d in range(1, 31):
+        code = m['days'].get(d, 'v'); cls = ['d']
+        if 'b' in code: cls.append('b')
+        if 'm' in code: cls.append('m')
+        if 't' in code: cls.append('t')
+        if 's' in code: cls.append('s')
+        if 'i' in code: cls.append('i')
+        n = f' data-n="{sorted(nums).index(d) + 1}"' if d in nums else ''
+        if d in nums: cls.append('n')
+        lab = f'<em>{m["labels"][d]}</em>' if d in m['labels'] else ''
+        cells += f'<div class="{" ".join(cls)}"{n}>{d}{lab}</div>'
+    for i, code in enumerate(m['next']):
+        cells += f'<div class="d m nx">{"Dec 1" if i == 0 else i + 1}</div>'
+    keys = ''.join(f'<span><i class="{c}"></i>{t}</span>' for c, t in m['key']) + '<span><i class="num">1</i>Entry below</span>'
+    rows = ''.join(f'<div class="row"><span class="t"><b>{i + 1}</b>Nov {d}</span><div><h3>{h}</h3><p>{p}</p></div><span class="who">{w}</span></div>'
+                   for i, (d, h, p, w) in enumerate(m['ledger']))
+    return f'''<div class="grid7" role="img" aria-label="Illustrative November calendar for a {m['tab'].lower()}. Numbered days match the entries below.">{cells}</div>
+      <p class="keyrow">{keys}</p>
+      <div class="ledger">{rows}</div>'''
+
+def model_switch(label):
+    return ('<div class="switch" role="tablist" aria-label="' + label + '">' + ''.join(
+        f'<button type="button" role="tab" data-model="{k}" aria-selected="{"true" if k == "str" else "false"}"><b>{v["tab"]}</b><span>{v["sub"]}</span></button>'
+        for k, v in MONTHS.items()) + '</div>')
+
+def month_section():
+    panels = ''
+    for k, m in MONTHS.items():
+        panels += f'''<div class="mpanel" data-panel="{k}"{'' if k == 'str' else ' hidden'}>
+      <p class="kicker">{m['kicker']}</p>
+      <div class="cal"><div class="head"><b>November</b><span>{m['home']}</span></div>
+      {_cal(k)}</div>
+    </div>'''
+    return f'''<section class="hero month" id="month"><div class="wrap">
+  <div class="hero-l"><div class="stick">
+    <h2 class="disp sub">One home. Plenty of moving parts. <em class="acc">One accountable manager.</em></h2>
+    <p class="lede">Pricing, guest communication, turnovers, property care, and owner reporting all require attention. Here's an illustrative look at how SkyRun coordinates the moving pieces throughout a month.</p>
+    {model_switch('Rental model shown')}
+  </div></div>
+  <div class="mpanels">{panels}
+    <p class="foot small">Illustrative timeline, not a record of actual bookings or results. Local eligibility, service schedules and management responsibilities vary by property and agreement.</p>
+  </div>
+</div></section>
+'''
+
+def statement_section():
+    cards = ''
+    for k, m in MONTHS.items():
+        stats = ''.join(f'<div class="cell"><b>{n}</b><span>{t}</span></div>' for n, t in _stats(k))
+        occ = ''.join(f'<i class="{("o-m" if k == "mtr" else "o-b") if _night_booked(m, d) else "o-v"}"></i>' for d in range(1, 31))
+        cards += f'''<div class="stmt" data-panel="{k}"{'' if k == 'str' else ' hidden'}>
+      <div class="top"><span>{m['home']}</span><span class="mo">November</span></div>
+      <div class="occ" aria-hidden="true">{occ}</div>
+      <div class="grid">{stats}</div>
+    </div>'''
+    return f'''<section class="record" id="statement"><div class="wrap">
+  <div>
+    <p class="kicker">Owner statement</p>
+    <h2 class="h2">Your month, <em class="acc">in one statement.</em></h2>
+    <p class="lede">A clear picture of rental activity, revenue, fees, expenses, and owner proceeds. Reservation details are available through your owner portal, and we're here to explain the numbers when questions come up.</p>
+    <p class="small">Illustrative statement. Actual owner financial records remain private.</p>
+  </div>
+  <div class="stmt-wrap">{model_switch('Statement shown')}{cards}</div>
+</div></section>
+'''
+
 # ---------------- Home ----------------
 home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
             'SkyRun Denver manages short-term and furnished 30+ day rentals in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen.', '/', SCHEMA_HOME) + header('home', over=True) + """
@@ -472,58 +602,9 @@ home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
     """ + lead_card() + """
   </div>
 </section>
-""" + paths() + cred() + ready() + voice() + f"""
-<section class="hero month" id="month"><div class="wrap">
-  <div class="hero-l">
-    <div class="stick">
-    <p class="kicker">Illustrative property: One owner. Their primary residence in Wash Park. One month.</p>
-    <h2 class="disp sub">One home. Plenty of moving parts. <em class="acc">One accountable manager.</em></h2>
-    <p class="lede">Pricing, guest communication, turnovers, property care, and owner reporting all require attention. Here's an illustrative look at how SkyRun coordinates the moving pieces throughout a month.</p>
-    </div>
-  </div>
-  <div class="cal" aria-label="An illustrative month: short stays, turnovers, a property care visit, and a furnished 30+ day stay">
-    <div class="head"><b>November</b></div>
-    <div class="grid7" role="img" aria-label="Illustrative calendar: short stays with a turnover after each one, a property care visit on the 12th, an issue flagged and routed on the 16th, and a furnished stay that begins on the 24th and runs to December 23. Seven numbered entries are listed below.">
-      <div class="d b n" data-n="1">1</div><div class="d b">2</div><div class="d t n" data-n="2">3<em>turn</em></div><div class="d b">4</div><div class="d b">5</div><div class="d b">6</div><div class="d t">7<em>turn</em></div>
-      <div class="d b n" data-n="3">8</div><div class="d b">9</div><div class="d t">10<em>turn</em></div><div class="d b">11</div><div class="d b s n" data-n="4">12<em>care</em></div><div class="d b">13</div><div class="d t">14<em>turn</em></div>
-      <div class="d b">15</div><div class="d t i n" data-n="5">16<em>turn</em></div><div class="d b">17</div><div class="d b">18</div><div class="d b">19</div><div class="d t">20<em>turn</em></div><div class="d b">21</div>
-      <div class="d b">22</div><div class="d t">23<em>turn</em></div><div class="d m n" data-n="6">24<em>night 1</em></div><div class="d m">25</div><div class="d m">26</div><div class="d m">27</div><div class="d m">28</div>
-      <div class="d m">29</div><div class="d m n" data-n="7">30</div><div class="d m nx">Dec 1</div><div class="d m nx">2</div><div class="d m nx">3</div><div class="d m nx">4</div><div class="d m nx more">5<em>to Dec 23</em></div>
-    </div>
-    <p class="keyrow"><span><i></i>Short stay booked</span><span><i class="t"></i>Turnover</span><span><i class="s"></i>Property care visit</span><span><i class="i"></i>Issue flagged and routed</span><span><i class="m"></i>Furnished stay, Nov 24 to Dec 23</span><span>Numbered: an entry below</span></p>
-    <div class="ledger">
-      <div class="row"><span class="t">1</span><div><h3>Owner statement for October</h3><p>Rental activity, fees, expenses and owner proceeds summarized under the management agreement.</p></div><span class="who">Owner reporting</span></div>
-      <div class="row"><span class="t">3</span><div><h3>First turn of the month</h3><p>Cleaning, linens, supplies and readiness work coordinated; any concerns documented and routed.</p><div class="photo" data-label="Photo: the home, guest ready"></div></div><span class="who">Operations</span></div>
-      <div class="row"><span class="t">8</span><div><h3>Rate reviewed for a Broncos home weekend</h3><p>Comparable homes and event demand reviewed; pricing adjusted when the data warrants it.</p></div><span class="who">Pricing</span></div>
-      <div class="row"><span class="t">12</span><div><h3>Property care visit between guests</h3><p>Work scheduled only under the home's agreed service plan; findings documented.</p></div><span class="who">Property care</span></div>
-      <div class="row"><span class="t">16</span><div><h3>Turnover check flags an issue</h3><p>A concern documented and routed for follow-up.</p></div><span class="who">Operations</span></div>
-      <div class="row"><span class="t">24</span><div><h3>Furnished 30+ day stay booked</h3><p>A longer-stay request screened against the calendar, local rules, economics and the owner's goals, with the owner kept informed.</p></div><span class="who">Owner relations</span></div>
-      <div class="row"><span class="t now">30</span><div><h3>Lodging tax coordinated</h3><p>Applicable responsibilities handled according to the booking channel and management arrangement.</p></div><span class="who">Owner reporting</span></div>
-      <p class="foot">Illustrative timeline, not a record of actual bookings or results. Local eligibility, service schedules and management responsibilities vary by property and agreement.</p>
-    </div>
-  </div>
-</div></section>
-
+""" + paths() + cred() + ready() + voice() + month_section() + """
 <section class="band"><div class="photo" data-parallax data-label="Photo: the same home, interior, late afternoon, licensed and credited"></div></section>
-
-<section class="record" id="statement"><div class="wrap">
-  <div>
-    <p class="kicker">Owner statement</p>
-    <h2 class="h2">Your month, <em class="acc">in one statement.</em></h2>
-    <p class="lede">A clear picture of rental activity, revenue, fees, expenses, and owner proceeds. Reservation details are available through your owner portal, and we're here to explain the numbers when questions come up.</p>
-    <p class="small" style="margin-top:20px">Illustrative statement. Actual owner financial records remain private.</p>
-  </div>
-  <div class="stmt" aria-label="Illustrative owner statement">
-    <div class="top"><span>Wash Park home</span></div>
-    <div class="grid">
-      <div class="cell"><b>23</b><span>short stay nights, 7 turnovers</span></div>
-      <div class="cell"><b>7</b><span>furnished stay nights in November</span></div>
-      <div class="cell"><b>1</b><span>property care visit</span></div>
-      <div class="cell"><b>1</b><span>issue flagged and routed</span></div>
-    </div>
-  </div>
-</div></section>
-""" + people() + homes() + split_home() + letter() + metro() + ask('home') + footer()
+""" + statement_section() + people() + homes() + split_home() + letter() + metro() + ask('home') + footer()
 (SITE / 'index.html').write_text(bust(photos(home)))
 
 # ---------------- Operations ----------------
@@ -740,14 +821,76 @@ def _faq(pairs):
 def _bul(items):
     return '<ul class="g-list">' + ''.join(f'<li><b>{t}</b> {d}</li>' if t else f'<li>{d}</li>' for t, d in items) + '</ul>'
 
+# ---------------- Owner page components (v2.1, Dec 10): each section's shape follows its content ----------------
+# The words are Sebastien's approved copy, unchanged. Only the layout varies: feature grids, checklist and photo
+# splits, a step timeline, fact tiles, a cost panel, a testimonial band, and FAQ with a direct contact card.
+ICON = {
+    'home': 'M3 11l9-7 9 7M5 10v10h14V10', 'swap': 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7', 'trend': 'M3 17l6-6 4 4 8-8M15 7h6v6',
+    'tag': 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01', 'calendar': 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', 'chat': 'M4 5h16v11H9l-5 4z',
+    'shield': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5', 'wrench': 'M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z',
+    'doc': 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', 'receipt': 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+    'person': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6', 'camera': 'M4 7h4l2-3h4l2 3h4v13H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+    'eye': 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'check': 'M5 12l4.5 4.5L19 7',
+}
+def svg(k, cls='ico'):
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{ICON[k]}"/></svg>'
+
 def _slug(h):
     import re
     return re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', h).lower()).strip('-')
 
-def _toc(body):
+def features(h, items, icons, tone='white', tail='', cols=3):
+    cards = ''.join(f'<li>{svg(i)}<h3>{t}</h3><p>{d}</p></li>' for (t, d), i in zip(items, icons))
+    return f'<section class="gx {tone}" id="{_slug(h)}"><div class="wrap"><h2>{h}</h2><ul class="feat c{cols}">{cards}</ul>{tail}</div></section>\n'
+
+def checks(h, items, photo, tone='white', tail='', flip=False):
+    name, alt, pos = photo
+    rows = ''.join(f'<li>{svg("check", "ck")}<span>{t}</span></li>' for t in items)
+    return (f'<section class="gx {tone}" id="{_slug(h)}"><div class="wrap sx{" flip" if flip else ""}">'
+            f'<figure class="split-ph">{pic(name, alt, pos, parallax=False)}</figure>'
+            f'<div><h2>{h}</h2><ul class="checks">{rows}</ul>{tail}</div></div></section>\n')
+
+def steps(h, items, tail=''):
+    li = ''.join(f'<li><span class="sn" aria-hidden="true">{n + 1}</span><h3>{t}</h3><p>{d}</p></li>' for n, (t, d) in enumerate(items))
+    return f'<section class="gx dark" id="{_slug(h)}"><div class="wrap"><h2>{h}</h2><ol class="stepper">{li}</ol>{tail}</div></section>\n'
+
+def tiles(items, tone='air', photo=None):
+    cards = ''.join(f'<article class="tile" id="{_slug(h)}"><h2>{h}</h2>{body}</article>' for h, body in items)
+    if photo:
+        name, alt, pos = photo
+        cards += f'<figure class="tile ph">{pic(name, alt, pos, parallax=False)}</figure>'
+    return f'<section class="gx {tone} tiles"><div class="wrap"><div class="tile-grid n{len(items) + (1 if photo else 0)}">{cards}</div></div></section>\n'
+
+def costs(h, text, extra=''):
+    first, rest = text.split('. ', 1)
+    return (f'<section class="gx white" id="{_slug(h)}"><div class="wrap"><div class="cost">'
+            f'<div><h2>{h}</h2><p class="big">{first}.</p></div>'
+            f'<div><p>{rest}</p>{extra}<p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p></div>'
+            f'</div></div></section>\n')
+
+def note(html):
+    return f'<section class="gx notewrap"><div class="wrap"><div class="g-note">{html}</div></div></section>\n'
+
+def quote_band(text, name, photo, extra=''):
+    pname, alt, pos = photo
+    return (f'<section class="qband">{pic(pname, alt, pos)}<div class="wrap"><figure class="g-quote">'
+            f'<blockquote>{text}</blockquote><figcaption><cite>{name}</cite><span>Google review</span></figcaption></figure>{extra}</div></section>\n')
+
+def contact_card():
+    return (f'<div class="contact"><img src="/assets/img/people/{SEB_PORTRAIT}-square-256.webp" alt="" width="64" height="64">'
+            '<p><b>Sebastien Guite</b><br>Location Owner, SkyRun Vacation Rentals Denver Metro</p>'
+            '<p class="ph-line"><a href="tel:+17207281997">720-728-1997</a></p>'
+            '<p><a class="btn sun" href="#evaluation">Request a Property Evaluation</a></p></div>')
+
+def faq_block(h, pairs, tone='air', card=True):
+    return (f'<section class="gx {tone}" id="{_slug(h)}"><div class="wrap faqgrid"><div><h2>{h}</h2>{contact_card() if card else ""}</div>'
+            f'<div>{_faq(pairs)}</div></div></section>\n')
+
+def _secnav(body):
     import re
-    items = ''.join(f'<li><a href="#{i}">{re.sub(r"<[^>]+>", "", h)}</a></li>' for i, h in re.findall(r'<section class="g-sec[^"]*" id="([^"]+)"><h2>(.*?)</h2>', body))
-    return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></nav>' if items else '<div></div>'
+    found = re.findall(r'<(?:section|article) class="[^"]*" id="([^"]+)">(?:(?!<section|<article).)*?<h2>(.*?)</h2>', body, re.S)
+    items = ''.join(f'<a href="#{i}">{re.sub(r"<[^>]+>", "", h)}</a>' for i, h in found)
+    return f'<nav class="secnav toc" aria-label="On this page"><div class="wrap"><span>On this page</span>{items}</div></nav>' if items else ''
 
 def crumbline(label):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{label}</span></nav>'
@@ -762,23 +905,18 @@ def page_hero(kicker, h1, lede, hero):
 </div></section>'''
 
 def guide(key, path, title, desc, crumb, kicker, h1, lede, body, faq=None, ask_label=None, ask_h=None, ask_p=None, hero=None, band=None):
+    import re
     extra = crumbs(crumb, path) + (_faq_ld(faq) if faq else '')
-    q = (f'<section class="g-faq-sec"><div class="wrap g-layout"><div><h2>Questions owners ask</h2></div><div class="g-col">{_faq(faq)}</div></div></section>' if faq else '')
     b = (f'<section class="g-band">{pic(*band)}</section>' if band else '')
-    page = head(title, desc, path, extra) + header(key, over=True) + page_hero(kicker, h1, lede, hero) + f'''
-<div class="g-body"><div class="wrap g-layout">
-  {_toc(body)}
-  <div class="g-col">
+    q = faq_block('Questions owners ask', faq) if faq else ''
+    page = head(title, desc, path, extra) + header(key, over=True) + page_hero(kicker, h1, lede, hero) + _secnav(body + q) + f'''
+<div class="g-body">
 {body}
-  </div>
-</div></div>
+</div>
 {b}
 {q}
 ''' + ask(ask_label or crumb, ask_h, ask_p) + footer()
     (SITE / f'{key}.html').write_text(bust(photos(page)))
-
-def sec(h, inner, alt=False):
-    return f'<section class="g-sec" id="{_slug(h)}"><h2>{h}</h2>{inner}</section>\n'
 
 # Page 1: Furnished 30+ day rental management
 guide('furnished-rental-management-denver', '/furnished-rental-management-denver',
@@ -787,21 +925,22 @@ guide('furnished-rental-management-denver', '/furnished-rental-management-denver
       'Furnished 30+ Day Rentals', 'Furnished 30+ day rentals',
       'Furnished 30+ day rental management in <em class="acc">Denver Metro.</em>',
       f'Some homes earn more, with less wear, on stays of a month or longer. We manage furnished rentals for owners in {SERVED}, and we will tell you plainly whether a longer-stay approach suits your property.',
-      sec('Why owners choose stays of 30 nights or more', _bul([
+      features('Why owners choose stays of 30 nights or more', [
           ('It fits more properties.', 'Several Denver Metro cities limit stays under 30 nights to a primary residence. A furnished rental of 30 nights or more is treated differently, which opens the door for second homes and investment properties.'),
           ('Fewer move-ins and move-outs.', 'One guest for a month or more means less turnover and less wear than back to back short stays.'),
-          ('Steadier income.', 'Longer bookings reduce gaps on the calendar and make the month easier to predict.')]))
-      + sec('What the rules say', '<p>In Denver, stays of 30 nights or more fall under the residential rental property license, not the short-term rental license. Other cities set their own requirements. We start every evaluation by reading the rules that apply to your address. <a href="/areas">See the rules for each city</a>.</p><p class="small">This is general information, not legal advice or a guarantee that a specific home qualifies.</p>', alt=True)
-      + sec('What we manage', _bul([
+          ('Steadier income.', 'Longer bookings reduce gaps on the calendar and make the month easier to predict.')], ['home', 'swap', 'trend'])
+      + tiles([('What the rules say', '<p>In Denver, stays of 30 nights or more fall under the residential rental property license, not the short-term rental license. Other cities set their own requirements. We start every evaluation by reading the rules that apply to your address. <a href="/areas">See the rules for each city</a>.</p><p class="small">This is general information, not legal advice or a guarantee that a specific home qualifies.</p>'),
+                ('Who stays in a furnished rental', '<p>People relocating to Denver, traveling nurses and other professionals on assignment, corporate travelers, and households placed by an insurer during a repair.</p>'),
+                ('Short stays, furnished stays, or both', '<p>Some owners run both: short stays in peak months and a furnished stay through the slower season. Whether that works depends on your city\'s rules and your home. We will show you the options side by side before recommending one. <a href="/short-term-rental-management-denver">Short-term rental management in Denver</a>.</p>')])
+      + features('What we manage', [
           ('Pricing and listing.', 'Monthly rates set against comparable furnished homes and adjusted with demand.'),
           ('Screening and agreements.', 'Each longer-stay request is reviewed against your calendar, the local rules, the numbers, and your goals. We screen every request and keep you informed.'),
           ('Guest communication.', 'One point of contact for the guest from inquiry through move-out.'),
           ('Property care.', 'Readiness before arrival, care during the stay where your service plan includes it, and a full reset after move-out.'),
-          ('Owner reporting.', 'A monthly statement showing rental activity, fees, expenses, and owner proceeds.')])
-          + '<p>We list furnished stays on Furnished Finder, Zillow, and Airbnb, and work with corporate, insurance, and nursing housing sites.</p>')
-      + sec('Who stays in a furnished rental', '<p>People relocating to Denver, traveling nurses and other professionals on assignment, corporate travelers, and households placed by an insurer during a repair.</p>', alt=True)
-      + sec('Short stays, furnished stays, or both', '<p>Some owners run both: short stays in peak months and a furnished stay through the slower season. Whether that works depends on your city\'s rules and your home. We will show you the options side by side before recommending one. <a href="/short-term-rental-management-denver">Short-term rental management in Denver</a>.</p>')
-      + sec('What it costs to start', f'<p>{SETUP_COSTS}</p><p>The management fee depends on the home and the rental approach, and we go through it with you during your evaluation.</p>', alt=True),
+          ('Owner reporting.', 'A monthly statement showing rental activity, fees, expenses, and owner proceeds.')],
+          ['tag', 'shield', 'chat', 'wrench', 'doc'], tone='white',
+          tail='<p class="feat-tail">We list furnished stays on Furnished Finder, Zillow, and Airbnb, and work with corporate, insurance, and nursing housing sites.</p>')
+      + costs('What it costs to start', SETUP_COSTS, '<p>The management fee depends on the home and the rental approach, and we go through it with you during your evaluation.</p>'),
       faq=[('Does my home need to be furnished already?', 'It needs to be fully furnished and equipped before the first stay. If it is not there yet, our 5-Star Ready process identifies what is missing.'),
            ('Can I use the home between stays?', 'Yes, when the home is not booked. You reserve your dates as an owner reservation in the owner portal. Because furnished stays run a month or longer, the open windows between them are fewer than with short stays, and the home is not available to you while a guest is in residence.'),
            ('How long is a typical stay?', 'Most furnished stays run 30 to 60 days. Some extend to 90 or 120 days.')],
@@ -817,29 +956,30 @@ guide('switch-rental-managers-denver', '/switch-rental-managers-denver',
       'Switching Managers', 'Switching rental managers',
       'Thinking about changing your <em class="acc">rental manager?</em>',
       'If you are not sure what is happening at your home, how it is performing, or who to call, it may be time for a second opinion. SkyRun Denver is locally owned, and you work directly with the owner.',
-      sec('Signs it may be time', _bul([(None, 'You hear about problems from guests or neighbors before you hear from your manager.'),
-          (None, 'Statements arrive late or are hard to follow.'), (None, 'Pricing has not been reviewed in months.'),
-          (None, 'Reviews mention the condition of the home.'), (None, 'You cannot reach a person who knows your property.')]))
-      + sec('What changes with SkyRun Denver', _bul([
+      checks('Signs it may be time', ['You hear about problems from guests or neighbors before you hear from your manager.',
+          'Statements arrive late or are hard to follow.', 'Pricing has not been reviewed in months.',
+          'Reviews mention the condition of the home.', 'You cannot reach a person who knows your property.'],
+          ('living-lounge', 'Living room with an orange sofa and tall windows', '45% 50%'))
+      + features('What changes with SkyRun Denver', [
           ('One accountable manager.', 'Sebastien Guite owns and operates SkyRun Denver. You have his number.'),
           ('A documented record of every turnover.', 'Checklists, photos, supply counts, and any issue found, kept on the home\'s record. <a href="/operations">See how operations work</a>.'),
           ('A statement you can read.', 'Rental activity, revenue, fees, expenses, and owner proceeds each month, with reservation detail in your owner portal.'),
-          ('An honest read on the home.', 'We will tell you if short stays, furnished 30+ day stays, or neither makes sense.')])
-          + f'<figure class="g-quote"><blockquote>{JANET}</blockquote><figcaption><cite>Janet Ashurst</cite><span>Google review</span></figcaption></figure>'
-          + f'<p class="g-rate"><b class="stars" aria-hidden="true">★</b> Rated 5.0 on Google. <a href="{GBP}" rel="noopener">Read our Google reviews</a></p>', alt=True)
-      + sec('How the switch works', '<ol class="g-steps">'
-          '<li><b>Evaluation.</b> We review your home, your current results, and what you want to change.</li>'
-          '<li><b>Notice to your current manager.</b> You confirm the notice period and obligations in your present agreement.</li>'
-          '<li><b>Walkthrough and action plan.</b> We identify what the home needs to meet our 5-Star Ready standard and brand requirements.</li>'
-          '<li><b>Transition.</b> Your current manager stops taking new reservations and hosts the stays already on the calendar. SkyRun Denver builds a new listing for the home.</li>'
-          '<li><b>Launch.</b> The home goes live under SkyRun once it passes inspection and any required license is approved.</li></ol>'
-          '<p>Timing depends on your situation, your current manager\'s remaining bookings, the readiness of the home, and licensing approval.</p>')
-      + sec('What it costs to switch', f'<p>{SETUP_COSTS}</p>', alt=True),
+          ('An honest read on the home.', 'We will tell you if short stays, furnished 30+ day stays, or neither makes sense.')],
+          ['person', 'camera', 'doc', 'eye'], tone='air', cols=4)
+      + quote_band(JANET, 'Janet Ashurst', ('madison-kitchen', 'Kitchen with a waterfall island, pendant lights, and double ovens', '50% 50%'),
+          f'<p class="g-rate"><b class="stars" aria-hidden="true">★</b> Rated 5.0 on Google. <a href="{GBP}" rel="noopener">Read our Google reviews</a></p>')
+      + steps('How the switch works', [
+          ('Evaluation.', 'We review your home, your current results, and what you want to change.'),
+          ('Notice to your current manager.', 'You confirm the notice period and obligations in your present agreement.'),
+          ('Walkthrough and action plan.', 'We identify what the home needs to meet our 5-Star Ready standard and brand requirements.'),
+          ('Transition.', 'Your current manager stops taking new reservations and hosts the stays already on the calendar. SkyRun Denver builds a new listing for the home.'),
+          ('Launch.', 'The home goes live under SkyRun once it passes inspection and any required license is approved.')],
+          '<p class="step-tail">Timing depends on your situation, your current manager\'s remaining bookings, the readiness of the home, and licensing approval.</p>')
+      + costs('What it costs to switch', SETUP_COSTS),
       faq=[('Will I keep my reviews?', 'No. Reviews cannot be transferred, because the home starts on a new listing managed by SkyRun Denver.'),
            ('Will there be a gap in bookings during the change?', 'It depends on how far out your current manager has the calendar booked. Those stays are completed under your current manager before the home relaunches.'),
            ('What if my license is in my current manager\'s name?', 'Licenses should be in the owner\'s name. If yours is in your current manager\'s name, we will help you apply in your own name before the home relaunches.')],
       hero=('townhome-exterior', 'Modern two story Denver townhome with a fenced front yard', '50% 55%'),
-      band=('madison-kitchen', 'Kitchen with a waterfall island, pendant lights, and double ovens', '50% 50%'),
       ask_label='switching', ask_h='Get a second opinion on your rental.',
       ask_p='Share a few details and we will tell you what we would do differently, and whether a change is worth it.')
 
@@ -850,21 +990,24 @@ guide('short-term-rental-management-denver', '/short-term-rental-management-denv
       'Short-Term Rentals in Denver', 'Short-term rentals in Denver',
       'Short-term rental management <em class="acc">in Denver.</em>',
       'Pricing, guests, turnovers, and owner reporting for eligible homes, managed by a locally owned team.',
-      '<div class="g-note"><p><b>Read this first.</b> In the City and County of Denver, a short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence. If the property is a second home or an investment property inside Denver city limits, short stays are not an option. <a href="/furnished-rental-management-denver">A furnished 30+ day rental may be</a>.</p></div>\n'
-      + sec('Who this is for', _bul([(None, 'Owners who live in their Denver home and rent it while they travel.'),
-          (None, 'Owners with a primary residence that sits empty part of the year.'),
-          (None, 'Owners in nearby cities with different rules. Centennial, for example, states no primary residence requirement on its city pages. <a href="/areas">See the rules for each city</a>.')])
-          + '<p>Not sure which rules apply to your address? That is the first thing we check.</p>')
-      + sec('What we manage', _bul([
+      note('<p><b>Read this first.</b> In the City and County of Denver, a short-term rental license covers stays of 29 nights or fewer and requires the home to be the host\'s primary residence. If the property is a second home or an investment property inside Denver city limits, short stays are not an option. <a href="/furnished-rental-management-denver">A furnished 30+ day rental may be</a>.</p>')
+      + checks('Who this is for', ['Owners who live in their Denver home and rent it while they travel.',
+          'Owners with a primary residence that sits empty part of the year.',
+          'Owners in nearby cities with different rules. Centennial, for example, states no primary residence requirement on its city pages. <a href="/areas">See the rules for each city</a>.'],
+          ('madison-courtyard', 'Courtyard with an outdoor dining table and a fire feature', '50% 60%'),
+          tail='<p class="check-tail">Not sure which rules apply to your address? That is the first thing we check.</p>')
+      + features('What we manage', [
           ('Pricing.', 'Rates reviewed against comparable homes and event demand, and adjusted when the data supports it.'),
           ('Listings and reservations.', 'Airbnb, Vrbo, Booking.com, Homes &amp; Villas by Marriott Bonvoy, and direct bookings.'),
           ('Guest screening and communication.', 'From inquiry through checkout. Most short stays run three to seven nights.'),
           ('Turnovers and property care.', 'Each turnover is planned, completed, inspected, and documented with photos. Field work is carried out by StayReady, our independent field operations partner. SkyRun Denver remains accountable to you.'),
           ('Owner reporting.', 'A monthly statement of rental activity, fees, expenses, and owner proceeds, with proceeds paid on the 15th for the previous month.'),
-          ('Lodging tax.', 'Coordinated where SkyRun Denver controls the receipts.')]), alt=True)
-      + sec('Licensing', '<p>Licenses and permits stay in your name. We help you understand eligibility and what the city requires. We cannot guarantee that a specific home will be licensed.</p>')
-      + sec('Getting the home ready', '<p>Our 5-Star Ready process covers safety, compliance, function, comfort, supplies, and presentation, and ends with a documented readiness decision. It is our operating standard, not a promise of five-star reviews.</p>', alt=True)
-      + sec('What it costs to start', f'<p>{SETUP_COSTS}</p>'),
+          ('Lodging tax.', 'Coordinated where SkyRun Denver controls the receipts.')],
+          ['tag', 'calendar', 'chat', 'home', 'doc', 'receipt'], tone='air')
+      + tiles([('Licensing', '<p>Licenses and permits stay in your name. We help you understand eligibility and what the city requires. We cannot guarantee that a specific home will be licensed.</p>'),
+               ('Getting the home ready', '<p>Our 5-Star Ready process covers safety, compliance, function, comfort, supplies, and presentation, and ends with a documented readiness decision. It is our operating standard, not a promise of five-star reviews.</p>')],
+              tone='white', photo=('backyard-hot-tub', 'Backyard with a hot tub, fire pit, and stone seating', '55% 60%'))
+      + costs('What it costs to start', SETUP_COSTS),
       faq=[('I own a rental property in Denver that I do not live in. Can you manage it as an Airbnb?', 'Not for stays under 30 nights. Denver limits short-term rental licenses to a primary residence. We can evaluate it as a furnished 30+ day rental.'),
            ('How much can my home earn?', 'We provide revenue ranges only when the data supports them, after we have reviewed the property.'),
            ('Can I use my home between stays?', 'Yes. Place an owner reservation in the owner portal and those dates come off the calendar.')],
@@ -899,19 +1042,16 @@ FAQ_GROUPS = [
         ('What does an evaluation cost?', 'Nothing, and there is no commitment. An evaluation is not an offer to manage your property or a guarantee of licensing eligibility.')]),
 ]
 _all = [p for _, g in FAQ_GROUPS for p in g]
-_faq_body = ''.join(sec(h, _faq(g)) for h, g in FAQ_GROUPS)
+_faq_body = ''.join(faq_block(h, g, tone='white' if i % 2 == 0 else 'air', card=(i == 0)) for i, (h, g) in enumerate(FAQ_GROUPS))
 _faq_page = head('Owner FAQ | Rental Management Questions | SkyRun Denver',
                  'Straight answers for Denver Metro homeowners: fees, startup costs, city rules, furnished 30+ day rentals, switching managers, and how owners are paid.',
                  '/owner-faq', crumbs('Owner FAQ', '/owner-faq') + _faq_ld(_all)) + header('owner-faq', over=True) + page_hero(
     'Owner FAQ', 'Questions owners ask before <em class="acc">hiring a manager.</em>',
     'Fees, city rules, furnished stays, switching managers, and how you are paid.',
-    ('madison-dining', 'Dining room with a dark wood table, cream chairs, and a crystal pendant light', '50% 55%')) + f'''
-<div class="g-body"><div class="wrap g-layout">
-  {_toc(_faq_body)}
-  <div class="g-col">
+    ('madison-dining', 'Dining room with a dark wood table, cream chairs, and a crystal pendant light', '50% 55%')) + _secnav(_faq_body) + f'''
+<div class="g-body">
 {_faq_body}
-  </div>
-</div></div>
+</div>
 ''' + ask('faq', 'Have a question that is not here?', 'Call <a href="tel:+17207281997">720-728-1997</a> or request a property evaluation below.') + footer()
 (SITE / 'owner-faq.html').write_text(bust(photos(_faq_page)))
 GUIDES = ['furnished-rental-management-denver', 'switch-rental-managers-denver', 'short-term-rental-management-denver', 'owner-faq']
