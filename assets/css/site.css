@@ -649,3 +649,110 @@ a.src{color:var(--slate)!important}
 .ready-strip .photo{aspect-ratio:4/5;border-radius:12px}
 .tile-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:700px){.ready-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.tile-grid.n4{grid-template-columns:minmax(0,1fr)}}
+
+/* v2.3 homepage refinement (2026-12-31, Figma "SkyRun Denver homepage: current and proposed").
+   Homes, the map, and the letter lead; shorter on phones; side by side letter and map on tablets. */
+.tel{display:none}
+@media (min-width:1200px){
+  .site-head .wrap,.site-head .nav{gap:26px}
+  .tel{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tel:hover{text-decoration:underline;text-underline-offset:4px}
+  .site-head.over .tel,.site-head.dark .tel{color:#fff}
+  .site-head.over.solid .tel{color:var(--ink)}
+}
+.home .hero-photo{min-height:min(100svh,900px)}
+.home .hero-photo::after{background:linear-gradient(180deg,rgba(15,21,27,.55) 0%,rgba(15,21,27,.12) 24%,rgba(15,21,27,.35) 50%,rgba(15,21,27,.9) 100%),linear-gradient(90deg,rgba(15,21,27,.62) 0%,rgba(15,21,27,0) 68%)}
+.home .hero-photo h1{font-size:clamp(72px,6.1vw,96px);max-width:14ch}
+.home .hero-photo .kicker{color:rgba(255,255,255,.88)}
+.path .photo{aspect-ratio:1/1}
+.map.mini text{font-size:17px}
+.map.mini text.sm{font-size:14px;fill:rgba(255,255,255,.75)}
+#month .d em{font-size:11px}
+@media (min-width:981px){#month .d{font-size:14px}#month .row .who{font-size:14px}#month .keyrow{gap:8px 14px}}
+/* folding entries */
+#month .fold .row{position:relative;grid-template-columns:76px 1fr 150px 24px;align-items:center;padding:14px 0}
+#month .fold h3{margin:0}
+#month .fold h3 button{all:unset;cursor:pointer;display:block;width:100%;min-height:44px;display:flex;align-items:center}
+#month .fold h3 button::after{content:"";position:absolute;inset:0}
+#month .fold h3 button:focus-visible::after{outline:3px solid var(--blue);outline-offset:-1px;border-radius:6px}
+#month .fold .row::before,#month .fold .row::after{content:"";position:absolute;right:4px;top:50%;width:14px;height:2px;margin-top:-1px;background:var(--ink)}
+#month .fold .row::after{transform:rotate(90deg);transition:transform .2s}
+#month .fold .row.open::after{transform:none}
+#month .fold .row:not(.open) p{display:none}
+#month .fold .row.open h3 button{min-height:0}
+#month .fold .row.open h3{margin-bottom:4px}
+@media (max-width:980px){
+  .home .hero-photo{min-height:min(100svh,800px)}
+  .home .hero-photo h1{font-size:72px}
+  .home .hero-photo > .photo img{object-position:60% 78%!important}
+  .home .hero-photo .copy{padding-top:120px}
+  .path:nth-child(2){margin-top:0}
+  .letter .wrap{grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);gap:44px}
+  .letter .h2{font-size:32px}
+  .letter .photo.portrait{margin-top:28px!important}
+  .letter .card{font-size:17px;line-height:1.6}
+  .letter .card p{margin-bottom:14px}
+  .metro .wrap{grid-template-columns:1fr 1fr;gap:44px}
+  .map.mini text{font-size:22px}
+  .map.mini text.sm{font-size:19px}
+  .map.mini text[style]{font-size:26px!important}
+  #month .d{aspect-ratio:4/3;font-size:14px}
+  #month .keyrow,#month .row .who{font-size:14px}
+}
+@media (min-width:701px) and (max-width:980px){.homes .card{flex-basis:min(68vw,600px)}}
+@media (max-width:700px){
+  .home{--sec:44px}
+  .home .hero-photo{min-height:min(92svh,780px)}
+  .home .hero-photo h1{font-size:clamp(38px,11.3vw,60px)}
+  .home .hero-photo > .photo img{object-position:58% 50%!important}
+  .home .hero-photo::after{background:linear-gradient(180deg,rgba(15,21,27,.6) 0%,rgba(15,21,27,.1) 16%,rgba(15,21,27,.62) 44%,rgba(15,21,27,.94) 100%)}
+  .home .hero-photo .copy{padding-top:96px}
+  .home .hero-photo .lede{font-size:17px;margin-top:16px;color:#fff}
+  .home .hero-photo .acts{margin-top:22px}
+  .home .hero-photo .lead-card{margin-top:18px}
+  .home .hero-photo .kicker{margin-top:22px}
+  .path .photo{aspect-ratio:3/2;margin-bottom:18px}
+  .paths-ed{margin-top:32px;gap:32px}
+  .paths .wrap > p:last-child{margin-top:24px}
+  .cred .wrap{padding-top:16px;padding-bottom:16px}
+  .homes .slides{padding-top:28px}
+  .letter .wrap,.metro .wrap{grid-template-columns:minmax(0,1fr);gap:24px}
+  .letter .photo.portrait{aspect-ratio:4/5;max-width:176px;margin-top:22px!important}
+  .letter .card{font-size:16.5px;line-height:1.55}
+  .letter .card p{margin-bottom:12px}
+  .letter .sig{margin-top:18px!important;padding-top:16px}
+  .home .ready-top .lede,.home .month .lede,.home .record .lede,.home .metro .lede,.home .ask .lede{font-size:16.5px;line-height:1.55}
+  .map.mini{padding:18px}
+  .map.mini text{font-size:25px}
+  .map.mini text.sm{font-size:23px}
+  .map.mini text[style]{font-size:29px!important}
+  .ready-top{gap:20px}
+  .gates{grid-template-columns:minmax(0,1fr);row-gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.14)}
+  .gates li{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+  .gates .n{width:32px;height:32px;margin:0;flex:none}
+  .ready-foot{margin-top:24px;padding-top:0;border-top:0}
+  .ready-strip{display:flex;gap:10px;margin-right:calc(var(--g)*-1);padding-right:var(--g);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .ready-strip::-webkit-scrollbar{display:none}
+  .ready-strip .photo{flex:0 0 150px}
+  .home .voice blockquote{font-size:23px}
+  #month .d{aspect-ratio:1;font-size:13px}
+  #month .d.n::before{width:18px;height:18px;right:3px;top:4px}
+  #month .ledger{margin-top:20px}
+  #month .fold .row{grid-template-columns:52px 1fr 24px;gap:12px;padding:8px 0}
+  #month .fold .row.open{padding:14px 0}
+  #month .fold .who{display:none}
+  #month .row h3{font-size:16px}
+  .home .band{display:none}
+  .home .stmt .cell{padding:18px 20px}
+  .home .stmt .cell span{margin-top:6px}
+  .duo-cols{margin-top:28px;gap:12px}
+  .duo .col{padding:22px}
+  .duo-close{margin-top:20px}
+  form.eval{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px;padding:22px 20px}
+  form.eval > .f{align-self:end}
+  form.eval > .f:nth-of-type(3),form.eval > .f:nth-of-type(4){grid-column:1/-1}
+  form.eval select{padding-right:32px;background-position:right 12px center;text-overflow:ellipsis}
+  .site-foot{padding-top:44px}
+  .site-foot .wrap{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .site-foot .wrap > div:nth-child(1),.site-foot .wrap > div:nth-child(2){grid-column:1/-1}
+}
