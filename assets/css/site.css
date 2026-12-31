@@ -107,11 +107,9 @@ main a:not(.btn):not(.arrow):not(.quietlink):not(.chip):not(.map-link){color:var
 .hero-photo .acts{grid-area:a;display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(24px,3vw,40px)}
 .hero-photo .lead-card{grid-area:c}
 .hero-photo .kicker{grid-area:k;margin:clamp(32px,4vw,56px) 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.78);font-size:14px}
-.hero-photo .copy > *{opacity:0;transform:translateY(22px);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
-.hero-photo.is-in .copy > *{opacity:1;transform:none}
-.hero-photo.is-in .copy > :nth-child(2){transition-delay:.12s}
-.hero-photo.is-in .copy > :nth-child(3){transition-delay:.24s}
-.hero-photo.is-in .copy > :nth-child(4),.hero-photo.is-in .copy > :nth-child(5){transition-delay:.36s}
+/* The copy is readable on first paint. It rises in CSS alone and never waits for the photo or the script. */
+.hero-photo .copy > *{animation:hero-rise 1.2s var(--ease)}
+@keyframes hero-rise{from{transform:translateY(22px)}}
 .lead-card{display:flex;align-items:center;gap:14px;padding:8px 20px 8px 8px;border-radius:999px;background:rgba(15,21,27,.42);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin-top:clamp(24px,3vw,40px)}
 .lead-card .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
 .lead-card p{margin:0;font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.85)}
@@ -565,7 +563,8 @@ a.src{color:var(--slate)!important}
 }
 @media (max-width:980px){
   .menu{display:block}
-  .site-head > .wrap > .btn{display:none}
+  .site-head > .wrap > .btn{margin-left:auto}
+  .menu{margin-left:0}
   .nav{display:none;position:fixed;inset:80px 0 0 0;background:var(--air);flex-direction:column;align-items:stretch;gap:0;padding:16px var(--g) 40px;font-size:26px;font-weight:600;font-stretch:112%;z-index:39;overflow:auto}
   .nav.open{display:flex}
   .nav a{padding:18px 0;border-bottom:1px solid var(--line);color:var(--ink)!important;background:none}
@@ -586,6 +585,8 @@ a.src{color:var(--slate)!important}
   body{font-size:17px}
   .logo img{height:40px}
   .site-head .wrap{min-height:68px}
+  .site-head > .wrap > .btn{display:none}   /* the fixed button at the foot of the screen takes over */
+  .menu{margin-left:auto}
   .nav{inset:68px 0 0 0}
   .hero-photo{min-height:92svh}
   .hero-photo h1{font-size:clamp(40px,11.5vw,60px);font-stretch:108%}
@@ -628,7 +629,6 @@ a.src{color:var(--slate)!important}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
-  .hero-photo .copy > *{opacity:1;transform:none}
   .hero-photo > .photo img{transform:none}
   [data-parallax] img{height:100%;top:0;transform:none!important}
 }
