@@ -565,7 +565,8 @@ a.src{color:var(--slate)!important}
   .menu{display:block}
   .site-head > .wrap > .btn{margin-left:auto}
   .menu{margin-left:0}
-  .nav{display:none;position:fixed;inset:80px 0 0 0;background:var(--air);flex-direction:column;align-items:stretch;gap:0;padding:16px var(--g) 40px;font-size:26px;font-weight:600;font-stretch:112%;z-index:39;overflow:auto}
+  /* height, not bottom: the header blur makes the header, not the screen, the frame for fixed children */
+  .nav{display:none;position:fixed;inset:80px 0 auto 0;height:calc(100vh - 80px);height:calc(100dvh - 80px);background:var(--air);flex-direction:column;align-items:stretch;gap:0;padding:16px var(--g) 40px;font-size:26px;font-weight:600;font-stretch:112%;z-index:39;overflow:auto}
   .nav.open{display:flex}
   .nav a{padding:18px 0;border-bottom:1px solid var(--line);color:var(--ink)!important;background:none}
   .nav a.navcta{display:inline-flex!important;margin-top:28px;border:0;font-size:17px;background:var(--sun)!important;color:var(--ink)!important;justify-content:center}
@@ -587,7 +588,7 @@ a.src{color:var(--slate)!important}
   .site-head .wrap{min-height:68px}
   .site-head > .wrap > .btn{display:none}   /* the fixed button at the foot of the screen takes over */
   .menu{margin-left:auto}
-  .nav{inset:68px 0 0 0}
+  .nav{inset:68px 0 auto 0;height:calc(100vh - 68px);height:calc(100dvh - 68px)}
   .hero-photo{min-height:92svh}
   .hero-photo h1{font-size:clamp(40px,11.5vw,60px);font-stretch:108%}
   .hero-photo .copy{padding-top:110px}
