@@ -219,6 +219,31 @@
     setModel('str');
   }
 
+  // Homepage month on phones and tablets: entries fold to their titles; the first in each month starts open.
+  // Built here so that without the script, and on desktop, every entry reads in full.
+  var ledgers = document.querySelectorAll('#month .ledger'), small = matchMedia('(max-width: 980px)');
+  if (ledgers.length) {
+    var fold = function () {
+      ledgers.forEach(function (l, li) {
+        if (l.classList.contains('fold') === small.matches) return;
+        l.classList.toggle('fold', small.matches);
+        l.querySelectorAll('.row').forEach(function (row, i) {
+          var h = row.querySelector('h3'), p = row.querySelector('p');
+          if (!small.matches) { h.textContent = h.textContent; row.classList.remove('open'); return; }
+          var b = document.createElement('button');
+          b.type = 'button'; b.textContent = h.textContent;
+          p.id = 'entry-' + li + '-' + i;
+          b.setAttribute('aria-controls', p.id);
+          var set = function (on) { row.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+          b.addEventListener('click', function () { set(!row.classList.contains('open')); });
+          h.textContent = ''; h.appendChild(b); set(i === 0);
+        });
+      });
+    };
+    fold();
+    if (small.addEventListener) small.addEventListener('change', fold); else small.addListener(fold);
+  }
+
   // Owner pages: the section bar follows the reader.
   var toc = document.querySelectorAll('.toc a');
   if (toc.length && 'IntersectionObserver' in window) {

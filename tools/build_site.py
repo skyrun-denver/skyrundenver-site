@@ -161,7 +161,7 @@ def head(title, desc, path, extra=''):
 <meta name="msvalidate.01" content="4C8477B52376714CF481D739F1D6C362">
 {tags()}
 </head>
-<body>
+<body{' class="home"' if path == '/' else ''}>
 <a class="skip" href="#main">Skip to content</a>
 '''
 
@@ -181,6 +181,7 @@ def header(current, dark=False, over=False):
     <a href="https://skyrun.com/blog/category/denver/" rel="noopener">Insights</a>
     <a class="btn navcta" href="#evaluation">Request a Property Evaluation</a>
   </nav>
+  <a class="tel" href="tel:+17207281997">720-728-1997</a>
   <a class="btn{' sun' if dark else ''}" href="#evaluation">Request a Property Evaluation</a>
   <button class="menu" type="button" aria-controls="nav" aria-expanded="false"><span></span><span></span>Menu</button>
 </div></header>
@@ -394,7 +395,7 @@ def ready():
     <p class="outcomes" aria-label="Readiness outcomes"><span class="o-ready">5-Star Ready</span><span class="o-cond">Conditional Approval</span><span class="o-hold">Hold</span></p>
     <p class="small fine">5-Star Ready is our operating standard for preparing a home. It is not a guarantee of five-star guest reviews or a promise that every home will launch.</p>
   </div>
-  <div class="ready-strip">''' + ''.join(pic(n, a, parallax=False, sizes='(max-width: 700px) 50vw, 25vw') for n, a in READY_STRIP) + '''</div>
+  <div class="ready-strip">''' + ''.join(pic(n, a, parallax=False, sizes='(max-width: 700px) 150px, 25vw') for n, a in READY_STRIP) + '''</div>
 </div></section>
 '''
 
@@ -437,7 +438,7 @@ def homes():
 """
 
 def letter():
-    portrait = (f'<div class="photo has-img portrait" style="margin-top:28px"><img src="/assets/img/people/{SEB_LETTER}-800.webp" srcset="/assets/img/people/{SEB_LETTER}-800.webp 800w, /assets/img/people/{SEB_LETTER}-1200.webp 1200w" sizes="(max-width: 700px) 70vw, 420px" alt="Sebastien Guite, Location Owner of SkyRun Denver" width="800" height="991" loading="lazy" decoding="async"></div>' if SEB_LETTER else '')
+    portrait = (f'<div class="photo has-img portrait" style="margin-top:28px"><img src="/assets/img/people/{SEB_LETTER}-800.webp" srcset="/assets/img/people/{SEB_LETTER}-800.webp 800w, /assets/img/people/{SEB_LETTER}-1200.webp 1200w" sizes="(max-width: 700px) 176px, 420px" alt="Sebastien Guite, Location Owner of SkyRun Denver" width="800" height="991" loading="lazy" decoding="async"></div>' if SEB_LETTER else '')
     return '''<section class="letter" id="letter"><div class="wrap">
   <div><p class="kicker">From Sebastien</p><h2 class="h2">I'd rather give you a plan that holds up than <em class="acc">a number that sounds good.</em></h2>''' + portrait + '''</div>
   <div class="card">
@@ -595,6 +596,7 @@ def statement_section():
 '''
 
 # ---------------- Home ----------------
+# Photos below the hero load at low priority (set where the page is written), so they never compete with it.
 home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
             'SkyRun Denver manages short-term and furnished 30+ day rentals in Denver, Arvada, Wheat Ridge, Lakewood, Englewood, Centennial, Golden, Boulder, and Evergreen.', '/', SCHEMA_HOME) + header('home', over=True) + """
 <section class="hero-photo">
@@ -607,10 +609,10 @@ home = head('SkyRun Denver | Short-Term and Furnished Rental Management',
     """ + lead_card() + """
   </div>
 </section>
-""" + paths() + cred() + ready() + voice() + month_section() + """
+""" + paths() + cred() + homes() + metro() + letter() + ready() + voice() + month_section() + """
 <section class="band"><div class="photo" data-parallax data-label="Photo: the same home, interior, late afternoon, licensed and credited"></div></section>
-""" + statement_section() + people() + homes() + split_home() + letter() + metro() + ask('home') + footer()
-(SITE / 'index.html').write_text(bust(photos(home)))
+""" + statement_section() + people() + split_home() + ask('home') + footer()
+(SITE / 'index.html').write_text(bust(photos(home)).replace(' loading="lazy"', ' loading="lazy" fetchpriority="low"'))
 
 # ---------------- Operations ----------------
 ops = head('Operations | What Happens to Your Home Between Guests | SkyRun Denver',
